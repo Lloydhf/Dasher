@@ -1,0 +1,552 @@
+{
+  "checks": 133,
+  "passed": 133,
+  "failed": 0,
+  "scope": "Analytic source and geometry validation; not Studio or real-player evidence",
+  "base_stats": {
+    "walk": 20.0,
+    "jump": 52.0,
+    "double_jump": 52.0,
+    "dash": 60.0,
+    "duration": 0.16,
+    "gravity": 196.2
+  },
+  "course_length": 558,
+  "primary_edges": 33,
+  "branch_edges": 14,
+  "pulse_crossing_seconds": 3.615,
+  "details": [
+    {
+      "name": "Only Crystal Run is active",
+      "passed": true
+    },
+    {
+      "name": "Five distinct sections",
+      "passed": true
+    },
+    {
+      "name": "Each section has a distinct mechanic",
+      "passed": true
+    },
+    {
+      "name": "Short forward course length",
+      "passed": true
+    },
+    {
+      "name": "Main route continuously advances forward",
+      "passed": true
+    },
+    {
+      "name": "Height variation without tower stacking",
+      "passed": true
+    },
+    {
+      "name": "Individual stepping blocks are7-9wide and8-10deep",
+      "passed": true
+    },
+    {
+      "name": "Precision route has at least33 distinct nodes",
+      "passed": true
+    },
+    {
+      "name": "Moving crystal and readable pulse bridge",
+      "passed": true
+    },
+    {
+      "name": "Both skills have an authored use",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: LaunchDeck -> Moss01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss01 -> Moss02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss02 -> Moss03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss03 -> Moss04",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss04",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss04 -> Moss05",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss05",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss05 -> Moss06",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Moss06",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Moss06 -> Landing01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing01 -> CaveApproach",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveApproach",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveApproach -> CrystalLedge",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CrystalLedge",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CrystalLedge -> CaveBalcony",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveBalcony",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveBalcony -> CaveCut",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveCut",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveCut -> CaveStep",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveStep",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveStep -> CaveExit",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveExit",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveExit -> Landing02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing02 -> PulseApproach",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseApproach",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseApproach -> PulseEntry",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseEntry",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseEntry -> Pulse01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Pulse01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Pulse01 -> Pulse02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Pulse02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Pulse02 -> Pulse03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Pulse03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Pulse03 -> PulseExit",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseExit",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseExit -> Landing03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing03 -> ShuttleEntry",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: ShuttleEntry",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: ShuttleEntry -> CrystalShuttle",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CrystalShuttle",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CrystalShuttle -> ShuttleExit",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: ShuttleExit",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: ShuttleExit -> Current01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Current01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Current01 -> Current02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Current02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Current02 -> Landing04",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing04",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing04 -> Sun01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Sun01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Sun01 -> DashReceiver",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: DashReceiver",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: DashReceiver -> Sun02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Sun02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Sun02 -> Sun03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Sun03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Sun03 -> Landing05",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing05",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing05 -> FinishDeck",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: FinishDeck",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveApproach -> CaveSide01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveSide01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveSide01 -> CaveSide02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveSide02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveSide02 -> CaveSide03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveSide03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveSide03 -> CaveSide04",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveSide04",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveSide04 -> CaveSide05",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveSide05",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: CaveSide05 -> CaveExit",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: CaveExit",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: Landing02 -> PulseSide01",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide01",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide01 -> PulseSide02",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide02",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide02 -> PulseSide03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide03",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide03 -> PulseSide04",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide04",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide04 -> PulseSide05",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide05",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide05 -> PulseSide06",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide06",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide06 -> PulseSide07",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: PulseSide07",
+      "passed": true
+    },
+    {
+      "name": "85% base-stat reach: PulseSide07 -> Landing03",
+      "passed": true
+    },
+    {
+      "name": "Avatar arc clears roof/walls/rails: Landing03",
+      "passed": true
+    },
+    {
+      "name": "Cave staircase is a permanent normal-jump option",
+      "passed": true
+    },
+    {
+      "name": "Cave staircase does not require timing",
+      "passed": true
+    },
+    {
+      "name": "Permanent pulse bypass is a permanent normal-jump option",
+      "passed": true
+    },
+    {
+      "name": "Permanent pulse bypass does not require timing",
+      "passed": true
+    },
+    {
+      "name": "Pulse crossing allows landing pauses and at leasthalfsecond spare",
+      "passed": true
+    },
+    {
+      "name": "Ordered landing Landing01",
+      "passed": true
+    },
+    {
+      "name": "Noncolliding ten-player rest area Landing01",
+      "passed": true
+    },
+    {
+      "name": "Mandatory landing cannot be jumped over with max combo Landing01",
+      "passed": true
+    },
+    {
+      "name": "Ordered landing Landing02",
+      "passed": true
+    },
+    {
+      "name": "Noncolliding ten-player rest area Landing02",
+      "passed": true
+    },
+    {
+      "name": "Mandatory landing cannot be jumped over with max combo Landing02",
+      "passed": true
+    },
+    {
+      "name": "Ordered landing Landing03",
+      "passed": true
+    },
+    {
+      "name": "Noncolliding ten-player rest area Landing03",
+      "passed": true
+    },
+    {
+      "name": "Mandatory landing cannot be jumped over with max combo Landing03",
+      "passed": true
+    },
+    {
+      "name": "Ordered landing Landing04",
+      "passed": true
+    },
+    {
+      "name": "Noncolliding ten-player rest area Landing04",
+      "passed": true
+    },
+    {
+      "name": "Mandatory landing cannot be jumped over with max combo Landing04",
+      "passed": true
+    },
+    {
+      "name": "Ordered landing Landing05",
+      "passed": true
+    },
+    {
+      "name": "Noncolliding ten-player rest area Landing05",
+      "passed": true
+    },
+    {
+      "name": "Mandatory landing cannot be jumped over with max combo Landing05",
+      "passed": true
+    },
+    {
+      "name": "Cave permits full upgraded DoubleJump and avatar headroom",
+      "passed": true
+    },
+    {
+      "name": "Game-loop map contract",
+      "passed": true
+    },
+    {
+      "name": "Ten grid slots",
+      "passed": true
+    },
+    {
+      "name": "Five mandatory landing gates",
+      "passed": true
+    },
+    {
+      "name": "Exact finish pad is fully supported by the finish deck",
+      "passed": true
+    },
+    {
+      "name": "Finish line is close to the deck arrival edge",
+      "passed": true
+    },
+    {
+      "name": "Finish trigger does not extend beyond the visible pad",
+      "passed": true
+    },
+    {
+      "name": "Warmup cannot grant future progress",
+      "passed": true
+    },
+    {
+      "name": "Only one required DoubleJump edge; four-second cooldown cannot block the route",
+      "passed": true
+    }
+  ]
+}

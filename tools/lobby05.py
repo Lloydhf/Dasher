@@ -1,351 +1,330 @@
-"""Hand-built garden atrium, vendors and fountain; no external asset dependency."""
+"""Dasher Commons: an original, grounded Roblox brick courtyard.
+
+Only geometry changes here. Spawn, cameras and four menu NPC contracts are kept.
+The shallow garden is backed by the continuous collision foundation: no water trap.
+"""
 import math
 import xml.etree.ElementTree as ET
 
 
 def build_lobby():
-    from world import item, part, scalar, vector, color, value, light, beam, sign, circle_ring
+    from world import item, part, scalar, value, light, sign, circle_ring
 
     lobby = item('Model', 'Lobby')
     structure = item('Folder', 'Architecture', lobby)
-    garden = item('Folder', 'Garden', lobby)
+    garden = item('Folder', 'Landscape', lobby)
     decor = item('Folder', 'Details', lobby)
-    floor, center_z = 64, 158
-    ivory, stone, ink = (237, 228, 208), (184, 173, 150), (36, 48, 57)
-    wood, leaf, pale_leaf = (125, 83, 57), (77, 138, 94), (128, 181, 116)
-    accent, water = (111, 213, 202), (76, 190, 218)
+    floor = 64
+    ivory, stone, ink = (247, 240, 215), (169, 184, 183), (28, 51, 62)
+    grass, leaf, wood = (104, 182, 97), (63, 143, 88), (133, 92, 64)
+    gold, blue, water = (246, 197, 79), (82, 181, 211), (65, 192, 222)
+
+    def prop(node, typ, name, val):
+        existing = node.find(f"Properties/*[@name='{name}']")
+        if existing is None:
+            scalar(node, typ, name, val)
+        else:
+            existing.text = str(val).lower() if isinstance(val, bool) else str(val)
+
+    def brick(parent, name, pos, size, rgb, studs=False, walls=False, **kw):
+        node = part(parent, name, pos, size, rgb, material='plastic', **kw)
+        if studs:
+            prop(node, 'token', 'TopSurface', 3)
+        if walls:
+            for side in ('Front', 'Back', 'Left', 'Right'):
+                prop(node, 'token', side+'Surface', 3)
+        return node
 
     def tint(node, slot='accent'):
         value(node, 'StringValue', 'LobbyTint', slot)
         return node
 
-    def cylinder(parent, name, x, y, z, radius, height, rgb, collide=False, **kw):
+    def cylinder(parent, name, x, y, z, radius, height, rgb, **kw):
         return part(parent, name, (x, y, z), (height, radius*2, radius*2), rgb,
-                    shape=2, roll=90, collide=collide, **kw)
+                    shape=2, roll=90, **kw)
 
-    # A broad, open plaza allows ten avatars to mingle without narrow queues.
-    cylinder(structure, 'AtriumFoundation', 0, floor-3.6, center_z, 61, 6, ink, True)
-    cylinder(structure, 'LimestonePlaza', 0, floor-.4, center_z, 59, .8, ivory, True)
-    circle_ring(decor, 'BrassInlay', (0, floor+.025, center_z), 38, .09, (197, 162, 93), segments=56)
-    circle_ring(decor, 'OuterInlay', (0, floor+.03, center_z), 55, .12, stone, segments=64)
-    # Radial stone paving is flush; none of the decoration trips the player.
-    for n in range(12):
-        a = math.tau*n/12
-        beam(decor, 'PavingJoint', (math.sin(a)*14,floor+.018,center_z+math.cos(a)*14),
-             (math.sin(a)*54,floor+.018,center_z+math.cos(a)*54), .08, stone, 'smooth')
-    for n in range(32):
-        a = math.tau*n/32
-        x,z=math.sin(a)*58.5,center_z+math.cos(a)*58.5
-        part(structure,'Balustrade',(x,floor+2.4,z),(11.6,4.8,.6),stone,
-             yaw=math.degrees(a),collide=True)
-        part(decor,'Coping',(x,floor+4.9,z),(11.8,.35,.85),ivory,yaw=math.degrees(a))
-        if n%4==0:
-            p=part(decor,'Lantern',(x,floor+6,z),(1.2,1.8,1.2),(254,221,146),material='neon')
-            light(p,'WarmLight',(255,215,153),.65,16)
+    def plaque(parent, name, text, pos, size, title=False, **kw):
+        node = sign(parent, name, text, pos, size, title=title, **kw)
+        for label in node.iter('Item'):
+            if label.attrib.get('class') == 'TextLabel':
+                prop(label, 'token', 'Font', 26 if title else 17)
+        return node
 
-    # Tiered fountain: visible water, a basin and restrained animated spray.
-    fountain=item('Model','Fountain',lobby)
-    cylinder(fountain,'FountainPlinth',0,floor+.4,center_z,11,.8,stone,True)
-    cylinder(fountain,'Basin',0,floor+1,center_z,9.8,.5,(95,126,133),True)
-    cylinder(fountain,'Water',0,floor+1.34,center_z,9.5,.12,water,False,material='glass',transparency=.23)
-    for n in range(20):
-        a=math.tau*n/20
-        part(fountain,'BasinRim',(math.sin(a)*10,floor+1.45,center_z+math.cos(a)*10),
-             (3.3,1.5,1),ivory,collide=True,yaw=math.degrees(a))
-    cylinder(fountain,'Stem',0,floor+3.7,center_z,1.45,6.5,ivory,True)
-    cylinder(fountain,'UpperBowl',0,floor+5.8,center_z,4.1,.7,stone)
-    cylinder(fountain,'UpperWater',0,floor+6.18,center_z,3.9,.08,water,material='glass',transparency=.15)
-    cylinder(fountain,'TopSpout',0,floor+6.7,center_z,.55,1.4,ivory)
-    nozzle=part(fountain,'SprayNozzle',(0,floor+7.5,center_z),(.2,.2,.2),water,transparency=1)
-    emitter=item('ParticleEmitter','WaterSpray',nozzle)
-    texture=ET.SubElement(emitter.find('Properties'),'Content',{'name':'Texture'})
-    ET.SubElement(texture,'url').text='rbxasset://textures/particles/sparkles_main.dds'
-    scalar(emitter,'NumberRange','Lifetime','0.65 1.05')
-    scalar(emitter,'NumberRange','Speed','6 9')
-    scalar(emitter,'float','Rate',24)
-    scalar(emitter,'float','LightEmission',.15)
-    scalar(emitter,'NumberSequence','Size','0 0.11 0 0.6 0.19 0 1 0.02 0 ')
-    scalar(emitter,'NumberSequence','Transparency','0 0.15 0 0.8 0.35 0 1 1 0 ')
-    scalar(emitter,'ColorSequence','Color','0 0.6 0.88 1 0 1 0.8 0.95 1 0 ')
-    vector(emitter,'Acceleration',(0,-18,0))
-    spread=ET.SubElement(emitter.find('Properties'),'Vector2',{'name':'SpreadAngle'})
-    ET.SubElement(spread,'X').text='28';ET.SubElement(spread,'Y').text='28'
-    scalar(emitter,'token','EmissionDirection',1)
-    # Eight shaped glass streams descend from the upper bowl.
+    # The entire courtyard has one safe floor, including the decorative pond.
+    brick(structure, 'CourtyardFoundation', (0, 55, 158), (168, 18, 154), ink,
+          walls=True, collide=True)
+    # Invisible edge walls overlap at all four corners and start below the floor.
+    # Top y=162 is well above the tallest cliff (y=98) + an 88-stud/s Updraft
+    # (19.74 studs at gravity 196.2), while the courtyard remains open overhead.
+    # This decorative gateway is not a round exit: race travel uses teleporting.
+    bounds = item('Folder', 'LobbyBoundary', lobby)
+    for name, pos, size in [
+            ('BoundaryWest', (-83, 106, 158), (2, 112, 154)),
+            ('BoundaryEast', (83, 106, 158), (2, 112, 154)),
+            ('BoundaryNorth', (0, 106, 82), (168, 112, 2)),
+            ('BoundarySouth', (0, 106, 234), (168, 112, 2))]:
+        boundary = part(bounds, name, pos, size, stone, transparency=1, collide=True)
+        prop(boundary, 'bool', 'CanQuery', False)
+        prop(boundary, 'bool', 'CastShadow', False)
+    for ix in range(10):
+        for iz in range(9):
+            tone = grass if (ix+iz) % 2 else (110, 188, 103)
+            brick(garden, 'GrassTile', (-72+ix*16, 64.025, 94+iz*16), (16, .05, 16), tone, studs=True)
+    for name, x, z, sx, sz in [('ArrivalWalk', 0, 196, 34, 54),
+                             ('MarketWalk', 0, 162, 125, 16),
+                             ('BoardWalk', -42, 130, 16, 50),
+                             ('LockerWalk', 43, 139, 16, 58),
+                             ('PondNorthWalk', 0, 107, 100, 13)]:
+        brick(structure, name, (x, 64.075, z), (sx, .15, sz), ivory, studs=True)
+    for x in (-17.3, 17.3):
+        brick(decor, 'PathEdging', (x, 64.15, 196), (.3, .3, 54), stone)
+
+    # Broken-height stone silhouettes frame the view without enclosing the sky.
+    for side in (-1, 1):
+        for n, h in enumerate((25, 30, 22, 28, 25, 20, 15)):
+            x, z = side*79, 94+n*20
+            rock = (76+5*(n % 3), 105+5*(n % 3), 111+5*(n % 3))
+            brick(structure, 'TerraceCliff', (x, floor+h/2, z), (12, h, 20), rock,
+                  studs=True, walls=True, collide=True)
+            brick(garden, 'CliffGrass', (x, floor+h+.18, z), (12, .36, 20), leaf, studs=True)
+            if n % 2 == 0:
+                brick(structure, 'CliffFoot', (side*69, floor+3, z), (9, 6, 16), stone,
+                      studs=True, walls=True, collide=True)
+        for x in (23, 47, 67):
+            brick(structure, 'LowGardenWall', (side*x, floor+2.3, 232), (22, 4.6, 6), stone,
+                  studs=True, walls=True, collide=True)
+    for n, h in enumerate((25, 28, 34, 27, 25, 32, 29, 25)):
+        x = -70+n*20
+        brick(structure, 'NorthernCliff', (x, floor+h/2, 85), (20, h, 12), (78, 107, 113),
+              studs=True, walls=True, collide=True)
+        brick(garden, 'NorthGrass', (x, floor+h+.18, 85), (20, .36, 12), leaf, studs=True)
+    brick(structure, 'EntryThreshold', (0, 65.5, 233), (25, 3, 4), stone, collide=True)
+    for x in (-14, 14):
+        brick(structure, 'EntryPillar', (x, 70, 229), (4, 12, 5), stone, studs=True, collide=True)
+        lamp = part(decor, 'GateLantern', (x, 76.5, 229), (2, 1, 2), gold, material='neon')
+        light(lamp, 'WarmLight', gold, .4, 15)
+    brick(structure, 'GatewaySignBeam', (0, 72, 229), (28, 4.3, 4), wood)
+
+    # An intentionally quiet water garden replaces the old procedural fountain.
+    pond = item('Model', 'WaterGarden', lobby)
+    brick(pond, 'PondBed', (0, 64.035, 133), (58, .07, 38), (59, 137, 151))
+    part(pond, 'ShallowWater', (0, 64.16, 133), (56, .12, 36), water,
+         material='glass', transparency=.16)
+    for x in (-29, 29):
+        brick(pond, 'StoneCoping', (x, 64.35, 133), (1, .7, 40), stone, collide=True)
+    for z in (114, 152):
+        brick(pond, 'StoneCoping', (0, 64.35, z), (58, .7, 1), stone, collide=True)
+    brick(pond, 'GardenBridge', (0, 64.45, 133), (12, .9, 40), ivory, studs=True, collide=True)
+    for z in range(116, 153, 6):
+        brick(pond, 'BridgeJoint', (0, 64.907, z), (11.6, .014, .07), stone)
+    for x, z, h in [(-18, 122, 1.5), (-18, 136, 3), (-18, 146, 1.5),
+                    (19, 123, 1.5), (19, 139, 2.5)]:
+        brick(pond, 'GardenSteppingStone', (x, floor+h/2, z), (9, h, 9), stone, studs=True, collide=True)
+        brick(pond, 'StoneCap', (x, floor+h+.06, z), (9.2, .12, 9.2), ivory, studs=True)
+    # Low reeds stand on the pond bed; every visual element has a visible support.
+    for x, z in [(-23, 118), (23, 148), (-23, 148)]:
+        for n in range(3):
+            brick(pond, 'Reed', (x+(n-1)*.8, floor+1.2+n*.25, z), (.3, 2.4+n*.5, .3), leaf)
+
+    def tree(x, z, h):
+        brick(garden, 'TreeBed', (x, 64.1, z), (7, .2, 7), (97, 133, 81), studs=True)
+        brick(garden, 'TreeTrunk', (x, floor+h*.38, z), (1.7, h*.76, 1.7), wood, collide=True)
+        for dx, dz, scale in [(-1.4, .3, 1), (1.5, -.7, .85), (0, 1, .72)]:
+            brick(garden, 'BlockCanopy', (x+dx, floor+h*.77+scale*1.5, z+dz),
+                  (7.5*scale, 5*scale, 7*scale), leaf if dx else grass, studs=True)
+    for x, z, h in [(-63, 117, 13), (-63, 192, 12), (-64, 215, 14),
+                     (63, 118, 14), (63, 191, 12), (64, 216, 13),
+                     (-24, 98, 12), (24, 98, 13)]:
+        tree(x, z, h)
+    for x, z in [(-27, 180), (27, 180), (-28, 213), (23, 212), (-63, 144), (63, 144)]:
+        brick(garden, 'FlowerPlanter', (x, 64.7, z), (7, 1.4, 4), stone, studs=True, collide=True)
+        brick(garden, 'PlanterHedge', (x, 65.6, z), (6.2, .6, 3.2), leaf, studs=True)
+        for n in range(3):
+            flower = (250, 218, 122) if n % 2 else (239, 145, 136)
+            brick(garden, 'FlowerStem', (x+(n-1)*1.7, 66.1, z), (.13, .7, .13), leaf)
+            brick(garden, 'Flower', (x+(n-1)*1.7, 66.5, z), (.8, .25, .8), flower)
+
+    # Spawn stays at the exact old location and has room for all ten arrivals.
+    cylinder(decor, 'ArrivalPlaza', 0, 64.10, 185, 15, .2, stone)
+    cylinder(decor, 'PlazaInset', 0, 64.22, 185, 12, .04, wood)
     for n in range(8):
-        a=math.tau*n/8
-        for j in range(5):
-            t=j/4; r=3.3+2.7*t; y=floor+6.05-4.6*t*t
-            droplet=part(fountain,'WaterArc',(math.sin(a)*r,y,center_z+math.cos(a)*r),(.22,.6,.22),
-                         water,material='glass',transparency=.35)
-    ring=tint(cylinder(decor,'FountainLightRing',0,floor+.83,center_z,11.15,.08,accent,material='neon'))
-    light(ring,'FountainGlow',accent,.45,24)
+        a = math.tau*n/8
+        brick(decor, 'StarRay', (math.sin(a)*3.7, 64.26, 185+math.cos(a)*3.7),
+              (1.7, .04, 6.3), ivory, yaw=math.degrees(a))
+    cylinder(decor, 'StarCore', 0, 64.29, 185, 2.3, .03, ivory)
+    circle_ring(decor, 'PlazaInlay', (0, 64.25, 185), 13, .10, gold, segments=24)
+    spawn = part(lobby, 'SpawnLocation', (0, 64.5, 185), (10, 1, 10), ivory,
+                 cls='SpawnLocation', transparency=1)
+    scalar(spawn, 'bool', 'Neutral', True)
+    scalar(spawn, 'float', 'Duration', 0)
+    scalar(spawn, 'bool', 'AllowTeamChangeOnTouch', False)
+    for n in range(10):
+        tint(cylinder(decor, 'ArrivalMarker', (n % 5-2)*4.3, 64.31, 187+(n//5)*4.3,
+                      .48, .06, blue, transparency=1))
 
-    def planter(x,z,scale=1):
-        cylinder(garden,'TerracottaPot',x,floor+1.05*scale,z,2.3*scale,2.1*scale,(165,104,77))
-        cylinder(garden,'PotRim',x,floor+2.04*scale,z,2.55*scale,.35*scale,(193,132,95))
-        cylinder(garden,'Soil',x,floor+2.24*scale,z,2.2*scale,.1*scale,(70,65,49))
-        for n in range(5):
-            a=math.tau*n/5
-            part(garden,'BroadLeaf',(x+math.sin(a)*1.35*scale,floor+3.2*scale,z+math.cos(a)*1.35*scale),
-                 (1.8*scale,2.8*scale,.65*scale),pale_leaf if n%2 else leaf,shape=0,yaw=math.degrees(a),roll=25)
-
-    # Floating garden canopy stays above head height, leaving clear sightlines.
-    for x in (-47,47):
-        for z in (center_z-30,center_z+30):
-            part(structure,'PergolaColumn',(x,floor+13,z),(1.8,26,1.8),wood,collide=True)
-            cylinder(decor,'ColumnFoot',x,floor+1,z,2,2,stone)
-            planter(x-4*(1 if x>0 else -1),z,1)
-        part(decor,'PergolaBeam',(x,floor+26.6,center_z),(2.6,1.6,65),wood)
-        for n in range(9):
-            z=center_z-28+n*7
-            part(decor,'CanopyRafter',(x,floor+27.7,z),(15,.7,1),wood)
-            for j in range(3):
-                xx=x+(j-1)*4.8
-                part(garden,'CanopyLeaves',(xx,floor+28.1,z),(6.2,2.1,8.1),leaf if (n+j)%2 else pale_leaf,shape=0)
-            # Suspended vines with overlapping leaf clusters, no collision.
-            length=5+(n%3)*2.1
-            xx=x+(-5 if x>0 else 5)
-            part(garden,'HangingVine',(xx,floor+27-length/2,z),(.18,length,.18),leaf)
-            for j in range(4):
-                part(garden,'VineLeaf',(xx+(.45 if j%2 else -.45),floor+26-j*length/4,z),
-                     (1.3,1.8,.35),pale_leaf,yaw=n*37,roll=20 if j%2 else -20,shape=0)
-
-    def npc(name,page,x,z,yaw,shirt,hat):
-        """An asset-free, articulated shopkeeper with a consistent Roblox silhouette.
-
-        NPCMotion values bind accessories to the same head/arm transform on the
-        client.  Pivot positions are root-local; faces point toward local +Z.
-        Nothing in this display rig collides or participates in race physics.
-        """
-        model=item('Model',page+'_NPC',lobby)
-        angle=math.radians(yaw)
-        def body(label,px,py,pz,size,rgb,motion=None,**kw):
-            pos=(x+math.cos(angle)*px+math.sin(angle)*pz,floor+py,z-math.sin(angle)*px+math.cos(angle)*pz)
-            node=part(model,label,pos,size,rgb,yaw=yaw,**kw)
-            if motion:value(node,'StringValue','NPCMotion',motion)
+    def npc(name, page, x, z, yaw, shirt):
+        """Simple classic block avatars; motion values preserve dialogue animation."""
+        model = item('Model', page+'_NPC', lobby)
+        angle = math.radians(yaw)
+        def body(label, px, py, pz, size, rgb, motion=None, **kw):
+            pos = (x+math.cos(angle)*px+math.sin(angle)*pz,
+                   floor+py, z-math.sin(angle)*px+math.cos(angle)*pz)
+            node = part(model, label, pos, size, rgb, yaw=yaw, **kw)
+            if motion:
+                value(node, 'StringValue', 'NPCMotion', motion)
             return node
-        root=body('HumanoidRootPart',0,3.1,0,(2,2,1),shirt,transparency=1)
-        scalar(model,'Ref','PrimaryPart',root.attrib['referent'])
-        value(root,'StringValue','MenuPage',page); value(root,'StringValue','NPCName',name)
-        roles={'Shop':'Trail artisan','Inventory':'Style curator','Quests':'Garden guide','Leaderboard':'Race steward'}
-        value(root,'StringValue','NPCRole',roles[page])
-        value(root,'StringValue','NPCStyle',page)
-        for label,xyz in [('NPCHeadPivot',(0,1.72,0)),('NPCLeftArmPivot',(-1.15,.9,0)),('NPCRightArmPivot',(1.15,.9,0))]:
-            value(root,'Vector3Value',label,xyz)
-        prompt=item('ProximityPrompt','StationPrompt',root)
-        scalar(prompt,'string','ActionText','Talk')
-        scalar(prompt,'string','ObjectText',name)
-        scalar(prompt,'float','MaxActivationDistance',10)
-        scalar(prompt,'float','HoldDuration',0)
-        scalar(prompt,'bool','RequiresLineOfSight',False)
-        scalar(prompt,'token','KeyboardKeyCode',101)
-        scalar(prompt,'token','GamepadKeyCode',1002)
-        skin={'Shop':(217,164,118),'Inventory':(170,112,83),'Quests':(235,185,143),'Leaderboard':(201,151,112)}[page]
-        hair={'Shop':(64,46,37),'Inventory':(42,37,52),'Quests':(116,64,40),'Leaderboard':(45,42,40)}[page]
-        seam=tuple(max(0,c-25) for c in shirt)
-        trousers=(56,66,78) if page!='Quests' else (89,95,65)
-        body('Torso',0,3.08,0,(2.15,2.18,1.05),shirt,'Body')
-        body('Undershirt',0,3.95,.54,(.82,.42,.12),ivory,'Body')
-        body('CollarLeft',-.38,3.91,.58,(.46,.25,.16),seam,'Body',roll=-19)
-        body('CollarRight',.38,3.91,.58,(.46,.25,.16),seam,'Body',roll=19)
-        body('JacketHem',0,2.02,.02,(2.18,.22,1.08),seam,'Body')
-        body('JacketFastener',0,3.08,.55,(.09,1.57,.08),ivory,'Body')
-        body('ChestPocket',.62,3.42,.58,(.56,.52,.10),seam,'Body')
-        body('PocketEdge',.62,3.68,.65,(.61,.07,.08),ivory,'Body')
-        body('NameBadge',-.6,3.54,.62,(.43,.28,.10),accent,'Body')
-        body('BadgeLine',-.6,3.55,.68,(.25,.055,.03),ink,'Body')
-        for sx,side in ((-1,'Left'),(1,'Right')):
-            body(side+'Leg',sx*.56,1.03,0,(.95,2.02,1),trousers)
-            body(side+'TrouserCuff',sx*.56,.41,.03,(.98,.24,1.05),seam)
-            body(side+'Shoe',sx*.56,.24,.18,(1.07,.44,1.44),ink)
-            body(side+'Sole',sx*.56,.09,.19,(1.10,.13,1.49),ivory)
-            body(side+'Toe',sx*.56,.27,.69,(1.02,.29,.35),ivory)
-            for iz in (.29,.46):body(side+'Lace',sx*.56,.48,iz,(.53,.065,.055),ivory)
-            motion=side+'Arm'
-            body(side+'Arm',sx*1.49,3.15,.01,(.82,1.88,.96),shirt,motion,roll=sx*7)
-            body(side+'Sleeve',sx*1.61,2.35,.02,(.84,.34,.99),seam,motion,roll=sx*7)
-            body(side+'Hand',sx*1.65,1.99,.09,(.72,.61,.76),skin,motion,shape=0)
-            body(side+'Thumb',sx*1.36,2.04,.39,(.25,.34,.29),skin,motion,shape=0)
-        body('WatchBand',-1.64,2.23,.14,(.80,.17,.82),ink,'LeftArm')
-        body('WatchFace',-1.64,2.24,.59,(.35,.27,.10),accent,'LeftArm',material='glass')
-        # Flat cheek/eye planes read clearly at game distance; a rounded head,
-        # little ears and layered hair soften the old featureless mannequin.
-        body('Neck',0,4.22,0,(.65,.5,.6),skin,'Head')
-        body('Head',0,4.82,0,(1.79,1.76,1.52),skin,'Head',shape=0)
-        body('FacePlane',0,4.83,.61,(1.33,1.13,.20),skin,'Head')
-        for sx,side in ((-1,'Left'),(1,'Right')):
-            body(side+'Ear',sx*.88,4.76,-.03,(.30,.48,.39),skin,'Head',shape=0)
-            body(side+'EyeWhite',sx*.35,4.98,.747,(.29,.35,.08),(249,246,235),'Head',shape=0)
-            body(side+'Pupil',sx*.35,4.96,.791,(.16,.24,.055),ink,'Head',shape=0)
-            body(side+'EyeGlint',sx*.35-.035,5.02,.823,(.045,.061,.025),(255,255,255),'Head',shape=0)
-            body(side+'Brow',sx*.35,5.24,.732,(.38,.10,.07),hair,'Head',roll=sx*-7)
-            body(side+'Cheek',sx*.58,4.67,.721,(.20,.10,.045),tuple(max(0,c-16) for c in skin),'Head',shape=0)
-            body(side+'SmileCorner',sx*.21,4.53,.741,(.12,.075,.04),(108,67,50),'Head',roll=sx*24)
-        body('Nose',0,4.76,.77,(.16,.19,.18),skin,'Head',shape=0)
-        body('Smile',0,4.48,.739,(.32,.065,.04),(108,67,50),'Head')
-        body('HairCrown',0,5.47,-.13,(1.83,.65,1.57),hair,'Head',shape=0)
-        body('HairBack',0,5.02,-.62,(1.67,1.13,.33),hair,'Head',shape=0)
-        for sx in (-1,1):body('Sideburn',sx*.74,5.1,.08,(.22,.64,.77),hair,'Head')
-        for n in range(4):
-            body('HairFringe',-.53+n*.35,5.40+(.06 if n%2 else 0),.52,(.45,.39,.30),hair,'Head',roll=-12,shape=0)
-
-        if page=='Shop':
-            # Milo works at the trail bench: rolled cap, canvas apron and tools.
-            body('WorkCap',0,5.75,-.08,(1.9,.36,1.58),hat,'Head',shape=0)
-            body('CapBand',0,5.56,.04,(1.95,.15,1.63),hat,'Head')
-            body('CapBrim',0,5.55,.78,(1.92,.11,.63),hat,'Head')
-            body('CapPatch',0,5.73,.73,(.38,.24,.06),accent,'Head')
-            body('Apron',0,2.95,.61,(1.46,1.91,.15),(174,133,90),'Body')
-            for xx in (-.57,.57):body('ApronStrap',xx,3.90,.61,(.17,.57,.12),(174,133,90),'Body')
-            body('ApronPocket',0,2.73,.73,(1.02,.56,.13),(151,112,74),'Body')
-            body('PocketSeam',0,2.99,.81,(1.05,.07,.07),ivory,'Body')
-            body('ArtisanPen',.25,3.05,.82,(.10,.57,.10),accent,'Body',roll=8)
-            body('BrassTool',-.23,2.99,.80,(.15,.46,.12),(220,180,101),'Body',roll=-12)
-        elif page=='Inventory':
-            # Nova's asymmetric hair and headset distinguish the curator.
-            body('PonytailTie',.69,5.44,-.58,(.40,.31,.41),accent,'Head',shape=0)
-            body('Ponytail',.91,5.20,-.70,(.61,1.16,.64),hair,'Head',shape=0,roll=18)
-            body('HeadsetBand',0,5.70,0,(1.88,.14,.39),hat,'Head')
-            for sx in (-1,1):
-                body('Headphone',sx*.99,4.99,.03,(.31,.60,.66),hat,'Head',shape=0)
-                body('HeadphoneInset',sx*1.14,4.99,.04,(.07,.34,.39),accent,'Head',shape=0)
-            body('HeadsetMic',.78,4.64,.55,(.11,.11,.75),ink,'Head')
-            body('MicTip',.70,4.64,.91,(.25,.16,.16),ink,'Head',shape=0)
-            body('Sash',-.1,3.04,.66,(.23,1.94,.14),hat,'Body',roll=-25)
-            body('BeltBag',-.55,2.40,.78,(.73,.61,.27),hat,'Body')
-            body('BagClasp',-.55,2.46,.94,(.19,.13,.07),accent,'Body')
-        elif page=='Quests':
-            # Fern carries a field journal; the potting apron matches her garden.
-            for n in range(7):
-                a=math.pi*n/6
-                body('Curl',math.cos(a)*.77,5.49+math.sin(a)*.17,.18,(.56,.52,.59),hair,'Head',shape=0)
-            body('Headband',0,5.36,.57,(1.58,.12,.14),(224,187,97),'Head')
-            body('LeafClip',.64,5.45,.67,(.34,.50,.10),pale_leaf,'Head',shape=0,roll=-28)
-            body('GardenApron',0,2.91,.61,(1.51,1.85,.17),(159,170,105),'Body')
-            body('ApronPocket',0,2.73,.73,(1.05,.48,.14),(124,141,79),'Body')
-            body('SeedPacket',.31,2.99,.78,(.31,.36,.06),ivory,'Body',roll=8)
-            body('JournalCover',-1.72,2.01,.62,(.91,.98,.16),(115,74,49),'LeftArm',roll=8)
-            body('JournalPages',-1.72,2.01,.72,(.78,.84,.05),ivory,'LeftArm',roll=8)
-            body('JournalBand',-1.72,2.01,.76,(.12,.92,.035),leaf,'LeftArm',roll=8)
+        root = body('HumanoidRootPart', 0, 3.1, 0, (2, 2, 1), shirt, transparency=1)
+        scalar(model, 'Ref', 'PrimaryPart', root.attrib['referent'])
+        for key, val in [('MenuPage', page), ('NPCName', name), ('NPCStyle', page),
+                         ('NPCRole', {'Shop':'Trail merchant', 'Inventory':'Your locker',
+                                      'Quests':'Daily rewards', 'Leaderboard':'Race rankings'}[page])]:
+            value(root, 'StringValue', key, val)
+        for key, pos in [('NPCHeadPivot', (0, 1.72, 0)), ('NPCLeftArmPivot', (-1.15, .9, 0)),
+                         ('NPCRightArmPivot', (1.15, .9, 0))]:
+            value(root, 'Vector3Value', key, pos)
+        prompt = item('ProximityPrompt', 'StationPrompt', root)
+        for typ, key, val in [('string','ActionText','Talk'), ('string','ObjectText',name),
+                              ('float','MaxActivationDistance',10), ('float','HoldDuration',0),
+                              ('bool','RequiresLineOfSight',False), ('token','KeyboardKeyCode',101),
+                              ('token','GamepadKeyCode',1002)]:
+            scalar(prompt, typ, key, val)
+        skin = (239, 201, 147)
+        body('Torso', 0, 3.05, 0, (2, 2, 1), shirt, 'Body')
+        body('JacketZip', 0, 3.05, .52, (.09, 1.7, .06), ivory, 'Body')
+        body('Badge', -.53, 3.5, .54, (.42, .32, .07), gold, 'Body')
+        for sx, side in [(-1, 'Left'), (1, 'Right')]:
+            body(side+'Leg', sx*.52, 1.05, 0, (.96, 2, 1), ink)
+            body(side+'Shoe', sx*.52, .2, .15, (1, .4, 1.3), ivory)
+            body(side+'Arm', sx*1.5, 3.05, 0, (.9, 2, 1), shirt, side+'Arm')
+            body(side+'Hand', sx*1.5, 2.1, .02, (.91, .55, 1.01), skin, side+'Arm')
+        body('Neck', 0, 4.14, 0, (.6, .4, .6), skin, 'Head')
+        body('Head', 0, 4.9, 0, (1.7, 1.7, 1.5), skin, 'Head')
+        for sx in (-1, 1):
+            body('Eye', sx*.34, 5.05, .764, (.16, .24, .035), ink, 'Head')
+            body('SmileCorner', sx*.21, 4.64, .765, (.10, .13, .035), ink, 'Head')
+        body('Smile', 0, 4.56, .765, (.38, .08, .035), ink, 'Head')
+        body('Hair', 0, 5.76, -.05, (1.8, .27, 1.55), wood, 'Head')
+        if page == 'Shop':
+            body('Cap', 0, 5.95, 0, (1.95, .32, 1.65), shirt, 'Head')
+            body('CapBrim', 0, 5.78, .8, (2.1, .13, .8), shirt, 'Head')
+            body('Apron', 0, 2.77, .58, (1.4, 1.45, .12), wood, 'Body')
+        elif page == 'Inventory':
+            body('Headset', 0, 5.93, 0, (2.05, .15, .4), ink, 'Head')
+            for sx in (-1, 1):
+                body('Earpiece', sx*.97, 5.1, 0, (.26, .55, .6), blue, 'Head')
+        elif page == 'Quests':
+            body('Headband', 0, 5.58, .78, (1.74, .16, .08), gold, 'Head')
+            body('Journal', -1.5, 2.2, .64, (.8, 1, .22), wood, 'LeftArm')
+            body('JournalPaper', -1.5, 2.2, .77, (.66, .85, .04), ivory, 'LeftArm')
         else:
-            # Ace is a race official in a varsity jacket, with a lap clipboard.
-            body('HairSweep',-.19,5.58,.39,(1.26,.48,.60),hair,'Head',shape=0,roll=9)
-            body('JacketStripe',0,2.14,.57,(2.12,.12,.10),ivory,'Body')
-            body('StewardPatch',.62,3.44,.67,(.36,.37,.08),(246,206,98),'Body')
-            body('WhistleCordLeft',-.16,3.50,.69,(.06,.71,.055),ink,'Body',roll=-13)
-            body('WhistleCordRight',.16,3.50,.69,(.06,.71,.055),ink,'Body',roll=13)
-            body('Whistle',0,3.13,.73,(.27,.20,.15),(220,226,227),'Body',material='metal')
-            body('Clipboard',1.78,2.13,.59,(.97,1.18,.12),(119,88,61),'RightArm',roll=-8)
-            body('LapSheet',1.78,2.13,.67,(.82,1.02,.05),ivory,'RightArm',roll=-8)
-            body('ClipboardClip',1.73,2.69,.72,(.31,.14,.08),ink,'RightArm')
-            for n in range(3):body('LapLine',1.79,2.35-n*.20,.71,(.58,.04,.03),stone,'RightArm')
-
-        # A small physical badge sits by the feet, not over the head/camera.
-        badge_x=x+math.cos(angle)*-2.5+math.sin(angle)*.95
-        badge_z=z-math.sin(angle)*-2.5+math.cos(angle)*.95
-        sign(model,'Nameplate',name,(badge_x,floor+1.12,badge_z),(2.8,.64,.15),yaw=yaw,bg=ink,fg=ivory,title=True)
+            body('JacketStripe', 0, 2.25, .55, (2, .15, .09), ivory, 'Body')
+            body('Clipboard', 1.5, 2.35, .66, (.8, 1, .18), wood, 'RightArm')
+            body('Paper', 1.5, 2.35, .77, (.65, .85, .04), ivory, 'RightArm')
         return model
 
-    def stall(page,title,x,z,yaw,shirt,hat,name):
-        shop=item('Model',page+'Pavilion',lobby)
-        a=math.radians(yaw)
-        def p(label,px,py,pz,size,rgb,**kw):
-            return part(shop,label,(x+math.cos(a)*px+math.sin(a)*pz,floor+py,z-math.sin(a)*px+math.cos(a)*pz),
-                        size,rgb,yaw=yaw,**kw)
-        p('StallBase',0,.16,0,(18,.32,13),stone)
-        p('StallMat',2.2,.34,2.7,(6,.035,5),shirt)
-        for xx in (-7.5,7.5):
-            p('StallPost',xx,5.9,-4,(.7,11.8,.7),wood)
-        p('BackWall',0,3,-4.2,(15,6,.5),wood)
-        for xx in range(-7,8):p('BackWallSlat',xx,3,-3.91,(.06,5.7,.07),(102,67,48))
-        p('DisplayShelf',0,3.0,-3.13,(14.5,.28,2.0),ivory)
-        p('ShelfBracketLeft',-5.8,2.53,-3.6,(.3,.7,.7),ink)
-        p('ShelfBracketRight',5.8,2.53,-3.6,(.3,.7,.7),ink)
-        roof=tint(p('Awning',0,11.5,0,(18,1,13),shirt),'soft')
-        for n in range(9):
-            p('AwningStripe',-8+n*2,12.05,0,(.6,.06,13),ivory)
-        tint(p('AwningFringe',0,10.85,6.3,(18,1,.4),shirt),'soft')
-        # Counter occupies one side: the merchant remains approachable from the
-        # open aisle and ten players never have to funnel through a tiny doorway.
-        p('SideCounter',-3.9,1.95,2.9,(7.8,3.9,3.4),wood,collide=True)
-        p('Countertop',-3.9,4.03,2.9,(8.3,.31,3.8),ivory)
-        p('CounterFront',-3.9,2.0,4.64,(7.35,3.2,.13),shirt)
-        for xx in (-6.9,-5.4,-3.9,-2.4,-.9):p('CounterFlute',xx,2.0,4.75,(.08,2.8,.09),wood)
-        p('CounterKickplate',-3.9,.39,4.74,(7.8,.32,.12),ink)
-        p('CoinTray',-5.8,4.31,2.9,(2,.18,1.6),ink)
-        for n in range(3):
-            p('Coin',-6.45+n*.65,4.48,2.9,(.10,.64,.64),(244,195,74),shape=2,roll=90)
-        p('RegisterBase',-1.7,4.31,2.65,(1.45,.25,1.20),ink)
-        p('RegisterStand',-1.7,4.75,2.52,(.27,.75,.25),ink)
-        p('RegisterScreen',-1.7,5.10,2.54,(1.65,.86,.14),ink)
-        p('RegisterGlass',-1.7,5.10,2.63,(1.38,.62,.035),accent,material='neon')
-        p('RegisterLine',-1.7,5.10,2.66,(.76,.07,.022),ink)
-        p('CounterNotebook',-3.7,4.25,2.5,(1.03,.12,.83),shirt)
-        p('NotebookPage',-3.7,4.32,2.5,(.90,.025,.71),ivory)
-        p('CounterPen',-3.45,4.37,2.45,(.08,.065,.64),ink)
-        for xx in (-6.4,6.4):
-            p('PendantStem',xx,9.1,-2.35,(.10,3.2,.10),ink)
-            lamp=p('PendantLamp',xx,7.46,-2.35,(1.18,.42,1.18),(252,222,163),material='neon')
-            light(lamp,'DisplayLight',(255,222,166),.55,12)
-        for n,xx in enumerate((-5.0,-.6,3.8)):
-            tone=((111,222,226),(255,199,102),(206,148,249))[n]
-            p('DisplayPlinth',xx,3.35,-2.96,(2.6,.34,1.65),ink)
-            p('DisplayGlow',xx,3.57,-2.96,(2.35,.10,1.42),tone,material='neon')
-            if page=='Shop':
-                p('TrailCapsule',xx,4.55,-2.96,(2.05,1.88,1.19),tone,material='glass',transparency=.73)
-                # Three stepped fragments suggest a moving trail in a small
-                # display case.  Particle sprites use the built-in Studio asset.
-                for j in range(4):
-                    p('TrailSample',xx-.67+j*.43,4.11+j*.25,-2.81,(.40,.36,.20),tone,material='neon')
-                spark=p('SampleEmitter',xx,4.22,-2.74,(.1,.1,.1),tone,transparency=1)
-                particles=item('ParticleEmitter','TrailPreview',spark)
-                texture=ET.SubElement(particles.find('Properties'),'Content',{'name':'Texture'})
-                ET.SubElement(texture,'url').text='rbxasset://textures/particles/sparkles_main.dds'
-                scalar(particles,'float','Rate',2)
-                scalar(particles,'NumberRange','Lifetime','.7 1.1')
-                scalar(particles,'NumberRange','Speed','.5 1.2')
-                scalar(particles,'float','LightEmission',.8)
-                scalar(particles,'NumberSequence','Size','0 0.13 0 0.55 0.22 0 1 0 0 ')
-                scalar(particles,'NumberSequence','Transparency','0 0.18 0 0.65 0.42 0 1 1 0 ')
-                rgb=' '.join(str(round(c/255,5)) for c in tone)
-                scalar(particles,'ColorSequence','Color',f'0 {rgb} 0 1 {rgb} 0 ')
-                scalar(particles,'token','EmissionDirection',1)
+    def stall(page, title, x, z, yaw, shirt, name):
+        model = item('Model', page+'Pavilion', lobby)
+        a = math.radians(yaw)
+        def p(label, px, py, pz, size, rgb, **kw):
+            return brick(model, label, (x+math.cos(a)*px+math.sin(a)*pz, floor+py,
+                                       z-math.sin(a)*px+math.cos(a)*pz), size, rgb, yaw=yaw, **kw)
+        p('StonePlatform', 0, .2, 0, (24, .4, 18), stone, studs=True)
+        p('BackWall', 0, 3.2, -6, (20, 6.4, .8), wood, studs=True, collide=True)
+        for xx in (-10, 10):
+            p('AwningPost', xx, 6.1, -6, (1, 12.2, 1), wood, collide=True)
+        p('Awning', 0, 12.2, 0, (24, .7, 18), shirt, studs=True)
+        for xx in (-9, -3, 3, 9):
+            p('AwningStripe', xx, 12.565, 0, (3, .03, 18), ivory)
+        p('AwningFringe', 0, 11.55, 8.7, (24, 1.1, .55), shirt)
+        p('SideCounter', -4.3, 1.9, 3.4, (9, 3.8, 3.6), wood, collide=True)
+        p('Countertop', -4.3, 3.97, 3.4, (9.6, .34, 4), ivory)
+        p('CounterPanel', -4.3, 2.05, 5.23, (8.4, 2.7, .12), shirt)
+        p('Shelf', 0, 3.7, -4.5, (18, .3, 2.2), ivory)
+        for n, xx in enumerate((-5.5, 0, 5.5)):
+            tone = (blue, gold, (184, 145, 211))[n]
+            p('DisplayBase', xx, 4.02, -4.4, (3, .35, 1.7), ink)
+            if page == 'Shop':
+                for j in range(3):
+                    p('TrailSample', xx-.7+j*.6, 4.5+j*.35, -4.4, (.6, .6, .6), tone)
             else:
-                p('DisplayTorso',xx,4.40,-2.97,(1.08,1.15,.61),tone)
-                p('DisplayNeck',xx,5.09,-2.97,(.33,.27,.34),ink)
-                p('DisplayScarf',xx,4.78,-2.60,(1.02,.15,.12),ivory)
-                p('DisplayBelt',xx,3.91,-2.62,(1.10,.14,.11),ink)
-        p('SideShelf',6.25,1.65,-2.55,(2.0,.21,2.8),ivory)
-        for j in range(3):p('SupplyBox',6.25,.65+j*.44,-2.65,(1.63,.38,1.60),hat if j%2 else shirt)
-        labelpos=(x+math.sin(a)*6.55,floor+12,z+math.cos(a)*6.55)
-        sign(shop,'StallTitle',title,labelpos,(14,2.6,.2),yaw=yaw,bg=ink,fg=ivory,title=True)
-        npc(name,page,x+math.cos(a)*2.7+math.sin(a)*.55,z-math.sin(a)*2.7+math.cos(a)*.55,yaw,shirt,hat)
+                p('StyleDisplay', xx, 4.8, -4.4, (1.5, 1.3, .8), tone)
+                p('DisplayCollar', xx, 5.5, -4.4, (.5, .2, .5), ivory)
+        p('Register', -1.6, 4.3, 3.4, (1.8, .35, 1.4), ink)
+        p('RegisterStand', -1.6, 4.9, 3.1, (.25, 1, .25), ink)
+        p('RegisterScreen', -1.6, 5.4, 3.13, (1.8, .95, .15), ink)
+        p('ScreenGlass', -1.6, 5.4, 3.22, (1.5, .65, .025), blue)
+        labelpos = (x+math.sin(a)*9.05, floor+12.6, z+math.cos(a)*9.05)
+        plaque(model, 'StallTitle', title, labelpos, (18, 3.2, .18), title=True,
+               yaw=yaw, bg=ink, fg=ivory)
+        npc(name, page, x+math.cos(a)*3.4+math.sin(a)*3,
+            z-math.sin(a)*3.4+math.cos(a)*3, yaw, shirt)
+    stall('Shop', 'TRAIL SHOP', -55, 163, 90, (205, 109, 80), 'MILO')
+    stall('Inventory', 'YOUR LOCKER', 55, 163, -90, (85, 160, 190), 'NOVA')
 
-    stall('Shop','TRAILS',-32,center_z-15,25,(57,141,144),(36,76,92),'MILO')
-    stall('Inventory','LOCKER',32,center_z-15,-25,(131,109,172),(71,58,104),'NOVA')
-    npc('FERN','Quests',-30,center_z+27,140,(117,159,94),(153,112,69))
-    npc('ACE','Leaderboard',30,center_z+27,-140,(190,139,70),(68,69,81))
-    for x in (-30,30):
-        for dz in (-2,2):
-            part(decor,'GardenBench',(x,floor+1.8,center_z+21+dz),(11,.7,1.3),wood,collide=True)
-        for xx in (-4,4):part(decor,'BenchFoot',(x+xx,floor+.9,center_z+21),(1,1.8,4.8),ink)
-    for x,z in ((-19,center_z-38),(19,center_z-38),(-43,center_z+14),(43,center_z+14),(-17,center_z+43),(17,center_z+43)):
-        planter(x,z,1.25)
+    chest = item('Model', 'RewardChest', lobby)
+    # One local frame keeps the latch, sign, stand and guide facing the plaza.
+    reward_x, reward_z, reward_yaw = 43, 205, -115
+    reward_angle = math.radians(reward_yaw)
+    def reward_position(x, y, z):
+        return (reward_x+math.cos(reward_angle)*x+math.sin(reward_angle)*z,
+                floor+y, reward_z-math.sin(reward_angle)*x+math.cos(reward_angle)*z)
+    def reward_part(name, x, y, z, size, rgb, **kw):
+        return brick(chest, name, reward_position(x, y, z), size, rgb, yaw=reward_yaw, **kw)
+    reward_part('RewardPlinth', 0, .3, 0, (17, .6, 13), ivory, studs=True, collide=True)
+    reward_part('ChestBody', 0, 3, 0, (10, 5, 6), wood, studs=True, collide=True)
+    reward_part('ChestLid', 0, 5.8, 0, (10.4, 1.3, 6.4), gold, studs=True)
+    for x in (-4, 4):
+        reward_part('GoldBand', x, 3, 3.05, (.6, 5, .18), gold)
+    reward_part('ChestLatch', 0, 3.5, 3.17, (1.1, 1.5, .35), gold)
+    for x in (-6, 6):
+        reward_part('RewardSignPost', x, 5, -1.3, (.45, 10, .45), wood)
+    plaque(chest, 'RewardTitle', 'DAILY REWARDS', reward_position(0, 9.2, -1), (17, 2.5, .18),
+           title=True, yaw=reward_yaw, bg=ink, fg=ivory)
+    # Keep the guide beside the plinth instead of sinking feet into its top.
+    fern_x, _, fern_z = reward_position(11.2, 0, 5)
+    npc('FERN', 'Quests', fern_x, fern_z, reward_yaw, (99, 157, 91))
 
-    # Arrival arch frames the active tower; clear portal-like language, no fake buttons.
-    for x in (-16,16):
-        part(structure,'ArrivalPillar',(x,floor+10.5,center_z-45),(2.5,21,2.5),ivory,collide=True)
-        tint(part(decor,'ArrivalLight',(x,floor+12,center_z-43.68),(.32,15,.12),accent,material='neon'))
-    part(decor,'ArrivalLintel',(0,floor+21.3,center_z-45),(35,2,3),wood)
-    sign(decor,'Wordmark','DASHER',(0,floor+21.4,center_z-43.38),(27,4,.2),bg=ink,fg=ivory,title=True)
-    sign(decor,'Submark','RACE TO THE SUMMIT',(0,floor+17.9,center_z-43.38),(19,1.6,.2),bg=ink,fg=accent)
-    spawn=part(lobby,'SpawnLocation',(0,floor+.5,center_z+27),(10,1,10),ivory,cls='SpawnLocation',transparency=1)
-    scalar(spawn,'bool','Neutral',True);scalar(spawn,'float','Duration',0)
-    scalar(spawn,'bool','AllowTeamChangeOnTouch',False)
-    for n in range(10):
-        x=(n%5-2)*4.3;z=center_z+29+(n//5)*4.3
-        tint(cylinder(decor,'ArrivalMarker',x,floor+.04,z,.75,.06,accent,material='neon'))
-    for name,pos in [('CameraStart',(61,107,center_z+64)),('CameraEnd',(27,84,center_z+47)),('CameraLookAt',(0,72,center_z-5))]:
-        part(lobby,name,pos,(1,1,1),ivory,transparency=1)
+    # UI controller populates these exact labels using the real weekly snapshot.
+    board = item('Model', 'WeeklyBoard', lobby)
+    for x in (-59, -31):
+        brick(board, 'BoardLeg', (x, 72.4, 110), (1.6, 16.8, 2), wood, collide=True)
+    brick(board, 'BoardFrame', (-45, 78, 110), (32, 21, 2.1), gold, studs=True, collide=True)
+    face = brick(board, 'BoardFace', (-45, 78, 111.1), (29.8, 18.8, .18), ink)
+    gui = item('SurfaceGui', 'WeeklyDisplay', face)
+    scalar(gui, 'token', 'Face', 2)
+    scalar(gui, 'bool', 'AlwaysOnTop', False)
+    scalar(gui, 'float', 'LightInfluence', 0)
+    scalar(gui, 'float', 'MaxDistance', 300)
+    canvas = ET.SubElement(gui.find('Properties'), 'Vector2', {'name':'CanvasSize'})
+    ET.SubElement(canvas, 'X').text = '960'; ET.SubElement(canvas, 'Y').text = '600'
+    def boardtext(name, text, y, h, size, rgb=ivory, title=False):
+        label = item('TextLabel', name, gui)
+        scalar(label, 'string', 'Text', text)
+        scalar(label, 'float', 'BackgroundTransparency', 1)
+        scalar(label, 'float', 'TextSize', size)
+        scalar(label, 'token', 'Font', 26 if title else 17)
+        scalar(label, 'token', 'TextXAlignment', 0)
+        from world import color
+        color(label, 'TextColor3', rgb)
+        for key, vals in [('Position', (0, 44, 0, y)), ('Size', (1, -88, 0, h))]:
+            node = ET.SubElement(label.find('Properties'), 'UDim2', {'name':key})
+            for axis, val in zip(('XS', 'XO', 'YS', 'YO'), vals):
+                ET.SubElement(node, axis).text = str(val)
+        return label
+    boardtext('Header', 'THIS WEEK', 18, 70, 50, title=True)
+    boardtext('ScopeLabel', 'Weekly race points', 88, 42, 27, gold)
+    for n in range(5):
+        boardtext('Row'+str(n+1).zfill(2), 'Loading rankings...' if n == 0 else '', 155+n*69, 57, 32)
+    boardtext('Footer', 'Talk to Ace to view the full board', 528, 42, 25, gold)
+    npc('ACE', 'Leaderboard', -40, 124, 8, (190, 144, 65))
+
+    plaque(decor, 'Wordmark', 'DASHER', (0, 72, 230.9), (23, 4, .18),
+           title=True, yaw=180, bg=ink, fg=ivory)
+    for x in (-29, 29):
+        brick(decor, 'BenchSeat', (x, 65.7, 188), (8, .65, 3), wood, studs=True, collide=True)
+        for dx in (-2.8, 2.8):
+            brick(decor, 'BenchFoot', (x+dx, 64.8, 188), (.7, 1.6, 2.8), ink)
+    for name, pos in [('CameraStart', (104, 126, 248)), ('CameraEnd', (24, 88, 212)),
+                      ('CameraLookAt', (0, 69, 151))]:
+        part(lobby, name, pos, (1, 1, 1), ivory, transparency=1)
     return lobby

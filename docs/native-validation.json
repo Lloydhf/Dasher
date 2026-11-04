@@ -1,0 +1,890 @@
+{
+  "passed": true,
+  "release_version": "0.11.2-rush",
+  "production_sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+  "fixture_identity": "rush011-28fdf3b6d8",
+  "source_log": {
+    "file": "0.745.0.7451137_20261101T144354Z_Studio_B9758_last.log",
+    "sha256_at_collection": "5118a5ade5bf9898d436ba1efdd47d4f2ae668b8e74850c240b63eedcc9275d8",
+    "begin_line": 2402,
+    "complete_line": 2516,
+    "begin_utc": "2026-11-01T14:45:55.803Z",
+    "complete_utc": "2026-11-01T14:47:02.550Z",
+    "window_ends_before_line": null
+  },
+  "baseline": {
+    "passed": true,
+    "checks": 81,
+    "finish_seconds": 53.01646304130554,
+    "unexpected_resets": 0,
+    "dash_approvals": 1,
+    "double_jump_approvals": 1,
+    "finish_result": {
+      "time": 53.01646304130554,
+      "xp": 150,
+      "coins": 20,
+      "finishEffect": "none",
+      "personalBest": true,
+      "rank": 1
+    },
+    "check_names": [
+      "Fresh Studio profile has no test coins",
+      "Real Skills shop opens",
+      "Forward course has exact finish pad",
+      "Base skill levels for full traversal",
+      "Reach takeoff Moss01",
+      "Landed Moss01",
+      "Reach takeoff Moss02",
+      "Landed Moss02",
+      "Reach takeoff Moss03",
+      "Landed Moss03",
+      "Reach takeoff Moss04",
+      "Landed Moss04",
+      "Reach takeoff Moss05",
+      "Landed Moss05",
+      "Reach takeoff Moss06",
+      "Landed Moss06",
+      "Reach takeoff Landing01",
+      "Landed Landing01",
+      "Section 1 credited in order",
+      "Reach takeoff CaveApproach",
+      "Landed CaveApproach",
+      "Reach takeoff CrystalLedge",
+      "DoubleJump approved on cave ledge",
+      "Landed CrystalLedge",
+      "Reach takeoff CaveBalcony",
+      "Landed CaveBalcony",
+      "Reach takeoff CaveCut",
+      "Landed CaveCut",
+      "Reach takeoff CaveStep",
+      "Landed CaveStep",
+      "Reach takeoff CaveExit",
+      "Landed CaveExit",
+      "Reach takeoff Landing02",
+      "Landed Landing02",
+      "Section 2 credited in order",
+      "Reach takeoff PulseApproach",
+      "Landed PulseApproach",
+      "Reach takeoff PulseEntry",
+      "Landed PulseEntry",
+      "Reach takeoff Pulse01",
+      "Landed Pulse01",
+      "Reach takeoff Pulse02",
+      "Landed Pulse02",
+      "Reach takeoff Pulse03",
+      "Landed Pulse03",
+      "Reach takeoff PulseExit",
+      "Landed PulseExit",
+      "Reach takeoff Landing03",
+      "Landed Landing03",
+      "Section 3 credited in order",
+      "Reach takeoff ShuttleEntry",
+      "Landed ShuttleEntry",
+      "Reach takeoff CrystalShuttle",
+      "Landed CrystalShuttle",
+      "Reach takeoff ShuttleExit",
+      "Landed ShuttleExit",
+      "Reach takeoff Current01",
+      "Landed Current01",
+      "Reach takeoff Current02",
+      "Landed Current02",
+      "Reach takeoff Landing04",
+      "Landed Landing04",
+      "Section 4 credited in order",
+      "Reach takeoff Sun01",
+      "Landed Sun01",
+      "Reach takeoff DashReceiver",
+      "Dash approved across long gap",
+      "Landed DashReceiver",
+      "Reach takeoff Sun02",
+      "Landed Sun02",
+      "Reach takeoff Sun03",
+      "Landed Sun03",
+      "Reach takeoff Landing05",
+      "Landed Landing05",
+      "Section 5 credited in order",
+      "Reach takeoff FinishDeck",
+      "Landed FinishDeck",
+      "Walk onto exact finish line",
+      "Base route completed without unexpected resets",
+      "All five sections required",
+      "Both skills used in complete run"
+    ],
+    "failures": [],
+    "method": "One Studio player; disposable route driver uses normal Humanoid movement and real physics, without traversal teleports or forced phase clocks. Skill requests use the production request path."
+  },
+  "ui_checks": {
+    "minimal_race": {
+      "passed": true,
+      "evidence": {
+        "line": 2533,
+        "timestamp": "2026-11-01T14:47:56.599Z",
+        "marker": "RUSH_MINIMAL_RACE",
+        "data": {
+          "toastTextFits": true,
+          "doubleLabel": "JUMP",
+          "overlaps": [],
+          "rects": {
+            "run": {
+              "y": 485,
+              "h": 20,
+              "w": 120,
+              "x": 346
+            },
+            "double": {
+              "y": 509,
+              "h": 56,
+              "w": 56,
+              "x": 410
+            },
+            "balance": {
+              "y": 10,
+              "h": 54,
+              "w": 148,
+              "x": 652
+            },
+            "menu": {
+              "y": 10,
+              "h": 44,
+              "w": 104,
+              "x": 12
+            },
+            "status": {
+              "y": 10,
+              "h": 52,
+              "w": 240,
+              "x": 286
+            },
+            "toast": {
+              "y": 72,
+              "h": 36,
+              "w": 360,
+              "x": 226
+            },
+            "skills": {
+              "y": 509,
+              "h": 56,
+              "w": 120,
+              "x": 346
+            },
+            "dash": {
+              "y": 509,
+              "h": 56,
+              "w": 56,
+              "x": 346
+            },
+            "reset": {
+              "y": 521,
+              "h": 44,
+              "w": 140,
+              "x": 12
+            }
+          },
+          "menuOpen": false,
+          "summaryTextFits": true,
+          "abilitiesVisible": true,
+          "progressVisible": false,
+          "rankVisible": false,
+          "phase": "Racing",
+          "outside": [],
+          "dashLabel": "READY",
+          "summaryTitleFits": true,
+          "summaryVisible": false,
+          "toastText": "SECTION 3   +3 COINS   +25 XP",
+          "root": [
+            0,
+            0,
+            812,
+            577
+          ],
+          "utilityVisible": false,
+          "modalVisible": false,
+          "rank": "1st"
+        }
+      }
+    },
+    "actual_finish_feedback": {
+      "passed": true,
+      "evidence": {
+        "line": 2517,
+        "timestamp": "2026-11-01T14:47:02.849Z",
+        "marker": "RUSH_ACTUAL_FINISH",
+        "data": {
+          "toastTextFits": true,
+          "doubleLabel": "JUMP",
+          "overlaps": [],
+          "rects": {
+            "balance": {
+              "y": 10,
+              "x": 652,
+              "w": 148,
+              "h": 54
+            },
+            "summaryClose": {
+              "y": 237,
+              "x": 507,
+              "w": 44,
+              "h": 44
+            },
+            "status": {
+              "y": 10,
+              "x": 286,
+              "w": 240,
+              "h": 52
+            },
+            "summaryOpen": {
+              "y": 292,
+              "x": 263,
+              "w": 286,
+              "h": 44
+            },
+            "menu": {
+              "y": 10,
+              "x": 12,
+              "w": 104,
+              "h": 44
+            },
+            "summary": {
+              "y": 230,
+              "x": 251,
+              "w": 310,
+              "h": 116
+            }
+          },
+          "menuOpen": false,
+          "summaryTextFits": true,
+          "abilitiesVisible": false,
+          "progressVisible": false,
+          "rankVisible": false,
+          "finish": {
+            "time": 53.01646304130554,
+            "xp": 150,
+            "coins": 20,
+            "finishEffect": "none",
+            "personalBest": true,
+            "rank": 1
+          },
+          "identity": "rush011-28fdf3b6d8",
+          "root": [
+            0,
+            0,
+            812,
+            577
+          ],
+          "outside": [],
+          "fingerprint": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+          "dashLabel": "READY",
+          "summaryTitleFits": true,
+          "actualFeedback": true,
+          "summaryVisible": true,
+          "toastText": "Lloyd reached the finish! Final sprint: 30 seconds.",
+          "phase": "Results",
+          "utilityVisible": false,
+          "modalVisible": false,
+          "rank": "1st"
+        }
+      }
+    },
+    "phone_finish_preview": {
+      "passed": true,
+      "evidence": {
+        "line": 2546,
+        "timestamp": "2026-11-01T14:48:28.614Z",
+        "marker": "RUSH_FINISH_PHONE",
+        "data": {
+          "toastTextFits": true,
+          "doubleLabel": "JUMP",
+          "overlaps": [],
+          "rects": {
+            "summaryClose": {
+              "y": 110,
+              "h": 44,
+              "w": 44,
+              "x": 476
+            },
+            "balance": {
+              "y": 10,
+              "h": 54,
+              "w": 148,
+              "x": 590
+            },
+            "menu": {
+              "y": 10,
+              "h": 44,
+              "w": 104,
+              "x": 12
+            },
+            "summaryOpen": {
+              "y": 165,
+              "h": 44,
+              "w": 137,
+              "x": 232
+            },
+            "status": {
+              "y": 10,
+              "h": 52,
+              "w": 240,
+              "x": 255
+            },
+            "summaryWatch": {
+              "y": 165,
+              "h": 44,
+              "w": 137,
+              "x": 381
+            },
+            "summary": {
+              "y": 103,
+              "h": 116,
+              "w": 310,
+              "x": 220
+            },
+            "nativeJump": {
+              "y": 233,
+              "h": 70,
+              "w": 70,
+              "x": 655
+            }
+          },
+          "menuOpen": false,
+          "summaryTextFits": true,
+          "preview": true,
+          "abilitiesVisible": false,
+          "progressVisible": false,
+          "rankVisible": false,
+          "phase": "Racing",
+          "outside": [],
+          "dashLabel": "READY",
+          "summaryTitleFits": true,
+          "summaryVisible": true,
+          "toastText": "SECTION 3   +3 COINS   +25 XP",
+          "root": [
+            0,
+            0,
+            750,
+            323
+          ],
+          "utilityVisible": false,
+          "modalVisible": false,
+          "rank": "1st"
+        }
+      }
+    },
+    "small_finish_preview": {
+      "passed": true,
+      "evidence": {
+        "line": 2552,
+        "timestamp": "2026-11-01T14:48:29.579Z",
+        "marker": "RUSH_FINISH_SMALL",
+        "data": {
+          "toastTextFits": true,
+          "doubleLabel": "JUMP",
+          "overlaps": [],
+          "rects": {
+            "summaryClose": {
+              "y": 135,
+              "h": 44,
+              "w": 44,
+              "x": 311.5
+            },
+            "balance": {
+              "y": 10,
+              "h": 54,
+              "w": 152,
+              "x": 311
+            },
+            "menu": {
+              "y": 10,
+              "h": 44,
+              "w": 88,
+              "x": 12
+            },
+            "summaryOpen": {
+              "y": 190,
+              "h": 44,
+              "w": 109.5,
+              "x": 122.5
+            },
+            "status": {
+              "y": 68,
+              "h": 52,
+              "w": 330,
+              "x": 72.5
+            },
+            "summaryWatch": {
+              "y": 190,
+              "h": 44,
+              "w": 109.5,
+              "x": 244
+            },
+            "summary": {
+              "y": 128,
+              "h": 116,
+              "w": 255,
+              "x": 110.5
+            },
+            "nativeJump": {
+              "y": 188,
+              "h": 70,
+              "w": 70,
+              "x": 380
+            }
+          },
+          "menuOpen": false,
+          "summaryTextFits": true,
+          "preview": true,
+          "abilitiesVisible": false,
+          "progressVisible": false,
+          "rankVisible": false,
+          "phase": "Racing",
+          "outside": [],
+          "dashLabel": "READY",
+          "summaryTitleFits": true,
+          "summaryVisible": true,
+          "toastText": "SECTION 3   +3 COINS   +25 XP",
+          "root": [
+            0,
+            0,
+            475,
+            278
+          ],
+          "utilityVisible": false,
+          "modalVisible": false,
+          "rank": "1st"
+        }
+      }
+    },
+    "open_menu_hides_summary": {
+      "passed": true,
+      "evidence": {
+        "line": 2580,
+        "timestamp": "2026-11-01T14:50:12.960Z",
+        "marker": "RUSH_FINISH_MENU",
+        "data": {
+          "toastTextFits": true,
+          "doubleLabel": "JUMP",
+          "overlaps": [],
+          "rects": {
+            "menu": {
+              "y": 10,
+              "h": 44,
+              "w": 88,
+              "x": 12
+            },
+            "nativeJump": {
+              "y": 188,
+              "h": 70,
+              "w": 70,
+              "x": 380
+            }
+          },
+          "menuOpen": true,
+          "summaryTextFits": true,
+          "abilitiesVisible": false,
+          "progressVisible": false,
+          "rankVisible": false,
+          "phase": "Racing",
+          "outside": [],
+          "dashLabel": "READY",
+          "summaryTitleFits": true,
+          "summaryVisible": false,
+          "toastText": "SECTION 3   +3 COINS   +25 XP",
+          "root": [
+            0,
+            0,
+            475,
+            278
+          ],
+          "utilityVisible": false,
+          "modalVisible": true,
+          "rank": "1st"
+        }
+      }
+    }
+  },
+  "source_rules": {
+    "checks": 108,
+    "passed": true,
+    "hashes_verified": true
+  },
+  "auxiliary_markers": [
+    {
+      "line": 2517,
+      "timestamp": "2026-11-01T14:47:02.849Z",
+      "marker": "RUSH_ACTUAL_FINISH",
+      "data": {
+        "toastTextFits": true,
+        "doubleLabel": "JUMP",
+        "overlaps": [],
+        "rects": {
+          "balance": {
+            "y": 10,
+            "x": 652,
+            "w": 148,
+            "h": 54
+          },
+          "summaryClose": {
+            "y": 237,
+            "x": 507,
+            "w": 44,
+            "h": 44
+          },
+          "status": {
+            "y": 10,
+            "x": 286,
+            "w": 240,
+            "h": 52
+          },
+          "summaryOpen": {
+            "y": 292,
+            "x": 263,
+            "w": 286,
+            "h": 44
+          },
+          "menu": {
+            "y": 10,
+            "x": 12,
+            "w": 104,
+            "h": 44
+          },
+          "summary": {
+            "y": 230,
+            "x": 251,
+            "w": 310,
+            "h": 116
+          }
+        },
+        "menuOpen": false,
+        "summaryTextFits": true,
+        "abilitiesVisible": false,
+        "progressVisible": false,
+        "rankVisible": false,
+        "finish": {
+          "time": 53.01646304130554,
+          "xp": 150,
+          "coins": 20,
+          "finishEffect": "none",
+          "personalBest": true,
+          "rank": 1
+        },
+        "identity": "rush011-28fdf3b6d8",
+        "root": [
+          0,
+          0,
+          812,
+          577
+        ],
+        "outside": [],
+        "fingerprint": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "actualFeedback": true,
+        "summaryVisible": true,
+        "toastText": "Lloyd reached the finish! Final sprint: 30 seconds.",
+        "phase": "Results",
+        "utilityVisible": false,
+        "modalVisible": false,
+        "rank": "1st"
+      }
+    },
+    {
+      "line": 2533,
+      "timestamp": "2026-11-01T14:47:56.599Z",
+      "marker": "RUSH_MINIMAL_RACE",
+      "data": {
+        "toastTextFits": true,
+        "doubleLabel": "JUMP",
+        "overlaps": [],
+        "rects": {
+          "run": {
+            "y": 485,
+            "h": 20,
+            "w": 120,
+            "x": 346
+          },
+          "double": {
+            "y": 509,
+            "h": 56,
+            "w": 56,
+            "x": 410
+          },
+          "balance": {
+            "y": 10,
+            "h": 54,
+            "w": 148,
+            "x": 652
+          },
+          "menu": {
+            "y": 10,
+            "h": 44,
+            "w": 104,
+            "x": 12
+          },
+          "status": {
+            "y": 10,
+            "h": 52,
+            "w": 240,
+            "x": 286
+          },
+          "toast": {
+            "y": 72,
+            "h": 36,
+            "w": 360,
+            "x": 226
+          },
+          "skills": {
+            "y": 509,
+            "h": 56,
+            "w": 120,
+            "x": 346
+          },
+          "dash": {
+            "y": 509,
+            "h": 56,
+            "w": 56,
+            "x": 346
+          },
+          "reset": {
+            "y": 521,
+            "h": 44,
+            "w": 140,
+            "x": 12
+          }
+        },
+        "menuOpen": false,
+        "summaryTextFits": true,
+        "abilitiesVisible": true,
+        "progressVisible": false,
+        "rankVisible": false,
+        "phase": "Racing",
+        "outside": [],
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "summaryVisible": false,
+        "toastText": "SECTION 3   +3 COINS   +25 XP",
+        "root": [
+          0,
+          0,
+          812,
+          577
+        ],
+        "utilityVisible": false,
+        "modalVisible": false,
+        "rank": "1st"
+      }
+    },
+    {
+      "line": 2546,
+      "timestamp": "2026-11-01T14:48:28.614Z",
+      "marker": "RUSH_FINISH_PHONE",
+      "data": {
+        "toastTextFits": true,
+        "doubleLabel": "JUMP",
+        "overlaps": [],
+        "rects": {
+          "summaryClose": {
+            "y": 110,
+            "h": 44,
+            "w": 44,
+            "x": 476
+          },
+          "balance": {
+            "y": 10,
+            "h": 54,
+            "w": 148,
+            "x": 590
+          },
+          "menu": {
+            "y": 10,
+            "h": 44,
+            "w": 104,
+            "x": 12
+          },
+          "summaryOpen": {
+            "y": 165,
+            "h": 44,
+            "w": 137,
+            "x": 232
+          },
+          "status": {
+            "y": 10,
+            "h": 52,
+            "w": 240,
+            "x": 255
+          },
+          "summaryWatch": {
+            "y": 165,
+            "h": 44,
+            "w": 137,
+            "x": 381
+          },
+          "summary": {
+            "y": 103,
+            "h": 116,
+            "w": 310,
+            "x": 220
+          },
+          "nativeJump": {
+            "y": 233,
+            "h": 70,
+            "w": 70,
+            "x": 655
+          }
+        },
+        "menuOpen": false,
+        "summaryTextFits": true,
+        "preview": true,
+        "abilitiesVisible": false,
+        "progressVisible": false,
+        "rankVisible": false,
+        "phase": "Racing",
+        "outside": [],
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "summaryVisible": true,
+        "toastText": "SECTION 3   +3 COINS   +25 XP",
+        "root": [
+          0,
+          0,
+          750,
+          323
+        ],
+        "utilityVisible": false,
+        "modalVisible": false,
+        "rank": "1st"
+      }
+    },
+    {
+      "line": 2552,
+      "timestamp": "2026-11-01T14:48:29.579Z",
+      "marker": "RUSH_FINISH_SMALL",
+      "data": {
+        "toastTextFits": true,
+        "doubleLabel": "JUMP",
+        "overlaps": [],
+        "rects": {
+          "summaryClose": {
+            "y": 135,
+            "h": 44,
+            "w": 44,
+            "x": 311.5
+          },
+          "balance": {
+            "y": 10,
+            "h": 54,
+            "w": 152,
+            "x": 311
+          },
+          "menu": {
+            "y": 10,
+            "h": 44,
+            "w": 88,
+            "x": 12
+          },
+          "summaryOpen": {
+            "y": 190,
+            "h": 44,
+            "w": 109.5,
+            "x": 122.5
+          },
+          "status": {
+            "y": 68,
+            "h": 52,
+            "w": 330,
+            "x": 72.5
+          },
+          "summaryWatch": {
+            "y": 190,
+            "h": 44,
+            "w": 109.5,
+            "x": 244
+          },
+          "summary": {
+            "y": 128,
+            "h": 116,
+            "w": 255,
+            "x": 110.5
+          },
+          "nativeJump": {
+            "y": 188,
+            "h": 70,
+            "w": 70,
+            "x": 380
+          }
+        },
+        "menuOpen": false,
+        "summaryTextFits": true,
+        "preview": true,
+        "abilitiesVisible": false,
+        "progressVisible": false,
+        "rankVisible": false,
+        "phase": "Racing",
+        "outside": [],
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "summaryVisible": true,
+        "toastText": "SECTION 3   +3 COINS   +25 XP",
+        "root": [
+          0,
+          0,
+          475,
+          278
+        ],
+        "utilityVisible": false,
+        "modalVisible": false,
+        "rank": "1st"
+      }
+    },
+    {
+      "line": 2580,
+      "timestamp": "2026-11-01T14:50:12.960Z",
+      "marker": "RUSH_FINISH_MENU",
+      "data": {
+        "toastTextFits": true,
+        "doubleLabel": "JUMP",
+        "overlaps": [],
+        "rects": {
+          "menu": {
+            "y": 10,
+            "h": 44,
+            "w": 88,
+            "x": 12
+          },
+          "nativeJump": {
+            "y": 188,
+            "h": 70,
+            "w": 70,
+            "x": 380
+          }
+        },
+        "menuOpen": true,
+        "summaryTextFits": true,
+        "abilitiesVisible": false,
+        "progressVisible": false,
+        "rankVisible": false,
+        "phase": "Racing",
+        "outside": [],
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "summaryVisible": false,
+        "toastText": "SECTION 3   +3 COINS   +25 XP",
+        "root": [
+          0,
+          0,
+          475,
+          278
+        ],
+        "utilityVisible": false,
+        "modalVisible": true,
+        "rank": "1st"
+      }
+    }
+  ],
+  "association_note": "Baseline and actual-finish events carry exact hash/identity. Other UI markers are bounded to the same latest log session. Phone/small preview cards reuse the actual recorded finish; they are not extra wins.",
+  "limits": [
+    "Single-player Studio automation; no 10-player or external human playtest claimed.",
+    "Phone and small previews measure Studio layouts, not physical-device touch/gamepad input.",
+    "Preview cards reuse a real finish while a later race is active; they do not validate another race win.",
+    "This UI/shorter-finish pass does not claim fresh native cooldown or purchase testing; current rules and migrations have separate source tests.",
+    "No live DataStore, disconnect/rejoin, publishing or live server availability verification."
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "welcome.png",
+    "sha256": "09b7d16233e43259d0207cd13cc8d05f7a798985efcec1bd438662b3a0428ffa",
+    "captureDate": "2026-11-04",
+    "kind": "actual local application screenshot",
+    "originalCaptureSha256": "a417fd0578ead612c84be099af46573afe865b6666767d1a5b891cc8beead63d",
+    "crop": [
+      285,
+      207,
+      1738,
+      960
+    ],
+    "versionShown": "0.11.2-rush",
+    "note": "Existing cropped screenshot inspected and copied unchanged; no generated gameplay pixels."
+  },
+  {
+    "file": "crystal-run.png",
+    "sha256": "a97594a835fa07fd777f2cfb2eee23201e264ac203b07d2955900fa2bf35a17a",
+    "captureDate": "2026-11-04",
+    "kind": "actual local application screenshot",
+    "originalCaptureSha256": "ff829f8fea3a3d29f95efa81e997107a495b0835b6d60b3633ff7da1bd5ca06d",
+    "crop": [
+      285,
+      207,
+      1738,
+      960
+    ],
+    "versionShown": "0.11.2-rush",
+    "note": "Existing cropped screenshot inspected and copied unchanged; no generated gameplay pixels."
+  }
+]

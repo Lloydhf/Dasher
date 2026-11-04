@@ -4,12 +4,16 @@ local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
+local SkillRules = require(game:GetService("ReplicatedStorage"):WaitForChild("Dasher"):WaitForChild("SkillRules"))
+
 local ProfileStore = {}
 ProfileStore.__index = ProfileStore
 
-local SCHEMA = 2
-local COURSE_VERSION = 5
-local LEGACY_MAPS = {Skyline = true, Neon = true, Grid = true, Foundry = true, Zenith = true, Helix = true, Canopy = true, Reactor = true}
+local SCHEMA = 4
+local COURSE_VERSION = 11
+local ARCHIVED_SKILL_COURSES = {[9] = true, [10] = true}
+local ARCHIVED_SKILL_MAPS = {CrystalRun = true}
+local LEGACY_MAPS = {Skyline = true, Neon = true, Grid = true, Foundry = true, Zenith = true, Helix = true, Canopy = true, Reactor = true, Tidal = true, Clockwork = true, Freight = true, Afterimage = true, Scaffold = true, Switchback = true, CrystalRun = true}
 local LOCK_SECONDS = 180
 local MAX_COINS = 100000000
 local MAX_XP = 100000000
@@ -31,7 +35,11 @@ local function defaultData(courseVersion)
 	return {
 		version = SCHEMA, courseVersion = courseVersion or COURSE_VERSION,
 		coins = 0, owned = {ice = true}, equipped = "ice", best = {}, legacyBest = {},
+		skills = {Dash = 0, DoubleJump = 0}, skillBest = {}, legacySkillBest = {},
+		titleOwned = {rookie = true}, titleEquipped = "rookie",
+		finishOwned = {none = true}, finishEquipped = "none",
 		xp = 0, dailyDay = -1,
+		dailyQuest = {day = math.floor(os.time() / 86400), sectors = 0, claimed = false},
 		weekly = {key = weekKey(os.time()), finishes = 0, score = 0, claimed = false},
 	}
 end
@@ -40,6 +48,9 @@ function ProfileStore.new(config)
 	local self = setmetatable({}, ProfileStore)
 	self.records = {}
 	self.cosmetics = {}
+	self.titles = {}
+	self.finishes = {}
+	self.dailyQuests = config.DailyQuests or {{id = "warmup", label = "Clear 6 sectors", target = 6, reward = 12}}
 	self.mapIds = {}
 	self.sessionId = (game.JobId ~= "" and game.JobId or "studio") .. ":" .. HttpService:GenerateGUID(false)
 	self.sessionOnly = RunService:IsStudio() or game.GameId == 0
@@ -58,6 +69,8 @@ function ProfileStore.new(config)
 	for _, cosmetic in config.Cosmetics do
 		self.cosmetics[cosmetic.id] = cosmetic
 	end
+	for _, title in config.Titles or {} do self.titles[title.id] = title end
+	for _, finish in config.Finishes or {} do self.finishes[finish.id] = finish end
 	for _, id in config.MapOrder do
 		self.mapIds[id] = true
 	end
@@ -79,6 +92,7 @@ function ProfileStore:_sanitize(raw)
 	if type(raw) ~= "table" then
 		return data
 	end
+	data.skills = SkillRules.Sanitize(raw.skills)
 	if finite(raw.coins) then
 		data.coins = math.clamp(math.floor(raw.coins), 0, MAX_COINS)
 	end
@@ -92,6 +106,19 @@ function ProfileStore:_sanitize(raw)
 	if type(raw.equipped) == "string" and data.owned[raw.equipped] then
 		data.equipped = raw.equipped
 	end
+	for _, category in {{catalog = self.titles, owned = "titleOwned", equipped = "titleEquipped"},
+		{catalog = self.finishes, owned = "finishOwned", equipped = "finishEquipped"}} do
+		local owned = raw[category.owned]
+		if type(owned) == "table" then
+			for id in category.catalog do
+				if owned[id] == true then data[category.owned][id] = true end
+			end
+		end
+		local equipped = raw[category.equipped]
+		if type(equipped) == "string" and category.catalog[equipped] and data[category.owned][equipped] then
+			data[category.equipped] = equipped
+		end
+	end
 	local oldCourses = raw.courseVersion ~= self.courseVersion
 	-- Preserve the retired horizontal courses as history when changing map IDs.
 	-- A fixed allowlist keeps arbitrary saved keys out of the profile.
@@ -101,7 +128,7 @@ function ProfileStore:_sanitize(raw)
 			data.legacyBest[id] = time
 		end
 		local legacy = type(raw.legacyBest) == "table" and raw.legacyBest[id]
-		if finite(legacy) and legacy > 0 and legacy < 3600 then
+		if data.legacyBest[id] == nil and finite(legacy) and legacy > 0 and legacy < 3600 then
 			data.legacyBest[id] = legacy
 		end
 	end
@@ -120,16 +147,59 @@ function ProfileStore:_sanitize(raw)
 	if type(raw.legacyBest) == "table" then
 		for id in self.mapIds do
 			local time = raw.legacyBest[id]
-			if finite(time) and time > 0 and time < 3600 then
+			if data.legacyBest[id] == nil and finite(time) and time > 0 and time < 3600 then
 				data.legacyBest[id] = time
 			end
 		end
+	end
+	if not oldCourses and type(raw.skillBest) == "table" then
+		for id in self.mapIds do
+			local saved = raw.skillBest[id]
+			if type(saved) == "table" then
+				local times = {}
+				for dash = 0, 3 do for jump = 0, 3 do
+					local key = SkillRules.Key({Dash = dash, DoubleJump = jump})
+					local seconds = saved[key]
+					if finite(seconds) and seconds > 0 and seconds < 3600 then times[key] = seconds end
+				end end
+				data.skillBest[id] = times
+			end
+		end
+	end
+	-- Keep the retired route's loadout-separated history without allowing old
+	-- records to compete on the new geometry. Course IDs and loadouts are bounded.
+	for version in ARCHIVED_SKILL_COURSES do
+		local versionKey = tostring(version)
+		local archived = type(raw.legacySkillBest) == "table" and raw.legacySkillBest[versionKey]
+		local retiring = oldCourses and raw.courseVersion == version and raw.skillBest
+		local maps = {}
+		for id in ARCHIVED_SKILL_MAPS do
+			local times = {}
+			for dash = 0, 3 do for jump = 0, 3 do
+				local key = SkillRules.Key({Dash = dash, DoubleJump = jump})
+				for _, source in {archived or false, retiring or false} do
+					local mapTimes = type(source) == "table" and source[id]
+					local seconds = type(mapTimes) == "table" and mapTimes[key]
+					if finite(seconds) and seconds > 0 and seconds < 3600 then
+						times[key] = math.min(times[key] or seconds, seconds)
+					end
+				end
+			end end
+			if next(times) then maps[id] = times end
+		end
+		if next(maps) then data.legacySkillBest[versionKey] = maps end
 	end
 	if finite(raw.xp) then
 		data.xp = math.clamp(math.floor(raw.xp), 0, MAX_XP)
 	end
 	if finite(raw.dailyDay) then
 		data.dailyDay = math.clamp(math.floor(raw.dailyDay), -1, math.floor(os.time() / 86400))
+	end
+	if type(raw.dailyQuest) == "table" and raw.dailyQuest.day == data.dailyQuest.day then
+		if finite(raw.dailyQuest.sectors) then
+			data.dailyQuest.sectors = math.clamp(math.floor(raw.dailyQuest.sectors), 0, MAX_XP)
+		end
+		data.dailyQuest.claimed = raw.dailyQuest.claimed == true
 	end
 	if type(raw.weekly) == "table" and raw.weekly.key == data.weekly.key then
 		for _, field in {"finishes", "score"} do
@@ -162,7 +232,7 @@ function ProfileStore:Load(player)
 		local ok, result = pcall(function()
 			return self.store:UpdateAsync(key, function(old)
 				-- An unknown schema is left untouched rather than replaced by defaults.
-				if old ~= nil and (type(old) ~= "table" or (old.version ~= 1 and old.version ~= SCHEMA)) then
+				if old ~= nil and (type(old) ~= "table" or (old.version ~= 1 and old.version ~= 2 and old.version ~= 3 and old.version ~= SCHEMA)) then
 					unsupported = true
 					return nil
 				end
@@ -226,44 +296,83 @@ function ProfileStore:AddCoins(player, amount)
 	return true
 end
 
-function ProfileStore:Buy(player, id)
+function ProfileStore:_catalog(category)
+	if category == nil or category == "Trail" then return self.cosmetics, "owned", "equipped", "trail" end
+	if category == "Title" then return self.titles, "titleOwned", "titleEquipped", "title" end
+	if category == "Finish" then return self.finishes, "finishOwned", "finishEquipped", "celebration" end
+	return nil
+end
+
+function ProfileStore:Buy(player, id, category)
 	local record = self.records[player]
-	local item = self.cosmetics[id]
-	if not self:IsReady(player) or not item then
-		return false, "That trail is unavailable."
+	local catalog, ownedField, equipField, kind = self:_catalog(category)
+	local item = catalog and type(id) == "string" and catalog[id]
+	if not self:IsReady(player) or not item or not finite(item.price) or item.price < 0 or item.price % 1 ~= 0 then
+		return false, "That item is unavailable."
 	end
-	if record.data.owned[id] then
-		return false, "You already own this trail."
+	if record.data[ownedField][id] then
+		return false, "You already own this " .. kind .. "."
 	end
 	if record.data.coins < item.price then
 		return false, "Not enough coins yet. Finish a race to earn more."
 	end
 	-- No yields between debit and grant: this is one in-memory transaction.
 	record.data.coins -= item.price
-	record.data.owned[id] = true
-	record.data.equipped = id
+	record.data[ownedField][id] = true
+	record.data[equipField] = id
 	record.revision += 1
 	return true, item.name .. " unlocked."
 end
 
-function ProfileStore:Equip(player, id)
+function ProfileStore:Equip(player, id, category)
 	local record = self.records[player]
-	if not self:IsReady(player) or not self.cosmetics[id] or not record.data.owned[id] then
-		return false, "Unlock this trail before equipping it."
+	local catalog, ownedField, equipField = self:_catalog(category)
+	local item = catalog and type(id) == "string" and catalog[id]
+	if not self:IsReady(player) or not item or not record.data[ownedField][id] then
+		return false, "Unlock this item before equipping it."
 	end
-	record.data.equipped = id
+	record.data[equipField] = id
 	record.revision += 1
-	return true, self.cosmetics[id].name .. " equipped."
+	return true, item.name .. " equipped."
 end
 
-function ProfileStore:SetBest(player, mapId, seconds)
+function ProfileStore:BuyUpgrade(player, id)
 	local record = self.records[player]
-	if not self:IsReady(player) or not self.mapIds[mapId] or not finite(seconds) or seconds <= 0 then
+	if not self:IsReady(player) or (id ~= "Dash" and id ~= "DoubleJump") then
+		return false, "That upgrade is unavailable."
+	end
+	local item
+	for _, entry in SkillRules.UpgradeInfo(record.data.skills) do
+		if entry.id == id then item = entry break end
+	end
+	if not item or item.maxed then return false, "This skill is already fully upgraded." end
+	if record.data.coins < item.price then return false, "Not enough coins for this upgrade." end
+	-- Debit and level grant contain no yield and always buy the next server level.
+	record.data.coins -= item.price
+	record.data.skills[id] = item.level + 1
+	record.revision += 1
+	return true, item.name .. " upgraded. Applies to your next race."
+end
+
+function ProfileStore:GetBest(player, mapId, levels)
+	local data = self:Get(player)
+	if not data then return nil end
+	local times = data.skillBest[mapId]
+	local key = SkillRules.Key(levels)
+	return (times and times[key]) or (key == "D0J0" and data.best[mapId] or nil)
+end
+
+function ProfileStore:SetBest(player, mapId, seconds, levels)
+	local record = self.records[player]
+	if not self:IsReady(player) or not self.mapIds[mapId] or not finite(seconds) or seconds <= 0 or seconds >= 3600 then
 		return false
 	end
-	local previous = record.data.best[mapId]
+	local key = SkillRules.Key(levels)
+	local previous = self:GetBest(player, mapId, levels)
 	if not previous or seconds < previous then
-		record.data.best[mapId] = seconds
+		record.data.skillBest[mapId] = record.data.skillBest[mapId] or {}
+		record.data.skillBest[mapId][key] = seconds
+		if key == "D0J0" then record.data.best[mapId] = seconds end
 		record.revision += 1
 		return true
 	end
@@ -279,12 +388,23 @@ function ProfileStore:_currentWeek(record)
 	return record.data.weekly
 end
 
+function ProfileStore:_currentQuest(record)
+	local day = math.floor(os.time() / 86400)
+	if record.data.dailyQuest.day ~= day then
+		record.data.dailyQuest = {day = day, sectors = 0, claimed = false}
+		record.revision += 1
+	end
+	local quest = self.dailyQuests[day % #self.dailyQuests + 1]
+	return record.data.dailyQuest, quest
+end
+
 function ProfileStore:GetProgression(player)
 	local record = self.records[player]
 	if not record or not record.ready then
 		return nil
 	end
 	local weekly = self:_currentWeek(record)
+	local dailyQuest, quest = self:_currentQuest(record)
 	local xp = record.data.xp
 	local perLevel = self.xpPerLevel
 	return {
@@ -293,6 +413,8 @@ function ProfileStore:GetProgression(player)
 		dailyAvailable = record.data.dailyDay < math.floor(os.time() / 86400), dailyReward = self.dailyReward,
 		weeklyProgress = weekly.finishes, weeklyTarget = self.weeklyTarget, weeklyClaimed = weekly.claimed,
 		weeklyReward = self.weeklyReward, weeklyKey = weekly.key, weeklyScore = weekly.score,
+		dailyQuest = {id = quest.id, label = quest.label, progress = math.min(quest.target, dailyQuest.sectors),
+			target = quest.target, reward = quest.reward, claimed = dailyQuest.claimed, resetAt = (dailyQuest.day + 1) * 86400},
 	}
 end
 
@@ -336,6 +458,8 @@ function ProfileStore:RecordStage(player, roundToken, stage, totalStages)
 	self.stageClaims[player.UserId] = stage
 	record.data.coins = math.clamp(record.data.coins + self.stageReward, 0, MAX_COINS)
 	record.data.xp = math.clamp(record.data.xp + self.stageXP, 0, MAX_XP)
+	local dailyQuest = self:_currentQuest(record)
+	dailyQuest.sectors = math.min(MAX_XP, dailyQuest.sectors + 1)
 	record.revision += 1
 	return true, self.stageReward, self.stageXP
 end
@@ -370,6 +494,18 @@ function ProfileStore:ClaimWeekly(player)
 	weekly.claimed = true
 	self:AddCoins(player, self.weeklyReward)
 	return true, "+" .. self.weeklyReward .. " coins. Weekly challenge complete!"
+end
+
+function ProfileStore:ClaimQuest(player)
+	if not self:IsReady(player) then return false, "Progress is still loading." end
+	local record = self.records[player]
+	local dailyQuest, quest = self:_currentQuest(record)
+	if dailyQuest.claimed then return false, "Today's challenge has already been claimed." end
+	if dailyQuest.sectors < quest.target then return false, quest.label .. " to claim this reward." end
+	-- The durable claim flag and balance change cannot interleave with another request.
+	dailyQuest.claimed = true
+	self:AddCoins(player, quest.reward)
+	return true, "+" .. quest.reward .. " coins. Daily challenge complete!"
 end
 
 function ProfileStore:Save(player, release)

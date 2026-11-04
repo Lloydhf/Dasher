@@ -1,4 +1,4 @@
--- Ascent: independent tower climbs, one verified Updraft, moving terrain and stage rewards.
+-- Rush: short forward races, server-approved Dash + Double Jump, persistent bounded upgrades.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -8,6 +8,7 @@ local PhysicsService = game:GetService("PhysicsService")
 
 local shared = ReplicatedStorage:WaitForChild("Dasher")
 local Config = require(shared:WaitForChild("Config"))
+local SkillRules = require(shared:WaitForChild("SkillRules"))
 local RoundClock = require(shared:WaitForChild("RoundClock"))
 local ProfileStore = require(script.Parent:WaitForChild("ProfileStore"))
 local WeeklyLeaderboard = require(script.Parent:WaitForChild("WeeklyLeaderboard"))
@@ -187,6 +188,8 @@ local function teleport(player, target, frozen)
 		data.graceUntil = now() + 0.55
 		data.airOriginY = target.Position.Y
 		data.groundedSince = nil
+		data.airborneSince = nil
+		data.doubleJumpUsed = false
 		data.impulsePendingUntil = nil
 
 	end
@@ -202,22 +205,25 @@ local function refreshLeaderstats(player)
 end
 
 local function altitudeFor(player, record)
-	local height = startPart and finishPart and math.max(1, finishPart.Position.Y - startPart.Position.Y) or 1
-	if not record then
-		return {current = 0, peak = 0, height = height, stage = 0, totalStages = #gates}, 0
-	end
-	local current = record.finished and height or (record.currentAltitude or 0)
-	return {
-		current = current, peak = record.peakAltitude or 0, height = height,
-		stage = record.gate, totalStages = #gates,
-		rewardedStages = profiles:GetStageProgress(player, roundId),
-	}, current / height
+	-- Keep the historical field shape for old clients while measuring distance,
+	-- never height. Stage landings remain the authority for route completion.
+	local length = startPart and finishPart and math.max(1, horizontal(finishPart.Position - startPart.Position).Magnitude) or 1
+	local current = record and (record.finished and length or record.currentAltitude or 0) or 0
+	return {current = current, peak = record and record.peakAltitude or 0, height = length,
+		stage = record and record.gate or 0, totalStages = #gates,
+		rewardedStages = profiles:GetStageProgress(player, roundId)}, current / length
 end
 
 local function isActive(player, record)
 	local _, root, humanoid = characterParts(player)
 	return phase == "Racing" and record ~= nil and not record.finished and not record.forfeited
 		and root ~= nil and humanoid ~= nil and humanoid.Health > 0
+end
+
+local function eligiblePlayers()
+	return RoundRules.SelectEntrants(Players:GetPlayers(), lastPlayedRound, Config.MaxRacers or 10, function(player)
+		return player:GetAttribute("DasherReady") == true and profiles:IsReady(player)
+	end)
 end
 
 local function snapshot(player)
@@ -246,6 +252,9 @@ local function snapshot(player)
 	end)
 	return {
 		phase = phase,
+		ready = player:GetAttribute("DasherReady") == true,
+		queued = player:GetAttribute("DasherReady") == true and (record == nil or record.finished or record.forfeited),
+		enrolled = record ~= nil,
 		mapId = mapId,
 		mapName = description and description.name or mapId,
 		roundId = roundId,
@@ -267,24 +276,36 @@ local function snapshot(player)
 		racers = racers,
 		voteOptions = phase == "Intermission" and choices or {},
 		myVote = votes[player],
-		canAccelerate = phase == "Racing" and accelerationOwner == player and not accelerated and timeLeft > 12,
+		canAccelerate = false,
 		runStartedAt = record and record.runStartedAt or 0,
 		coins = data and data.coins or 0,
 		owned = data and data.owned or {ice = true},
 		equipped = data and data.equipped or "ice",
+		titleOwned = data and data.titleOwned or {rookie = true},
+		titleEquipped = data and data.titleEquipped or "rookie",
+		finishOwned = data and data.finishOwned or {none = true},
+		finishEquipped = data and data.finishEquipped or "none",
 		progress = progress, altitude = altitude,
+		course = {stage = altitude.stage, totalStages = altitude.totalStages, progress = progress, current = altitude.current, length = altitude.height},
+		upgrades = {levels = SkillRules.Sanitize(data and data.skills), items = SkillRules.UpgradeInfo(data and data.skills),
+			applyNextRun = record ~= nil and not record.finished and not record.forfeited},
 		stageRewarded = profiles:GetStageProgress(player, roundId),
 		abilities = {
-			updraftAt = record and record.lastUpdraft > 0 and record.lastUpdraft or 0,
-			updraftArmed = isActive(player, record) and (not record.updraftAirUsed
-				or (record.groundedSince ~= nil and now() - record.groundedSince >= Config.UpdraftGroundTime)),
-			updraftReadyAt = record and math.max(0, record.lastUpdraft + Config.UpdraftCooldown,
-				(record.updraftAirUsed and record.groundedSince) and record.groundedSince + Config.UpdraftGroundTime or 0) or 0,
-			updraftReady = isActive(player, record) and TowerRules.UpdraftReady(now(), record.lastUpdraft,
-				record.updraftAirUsed, record.groundedSince, Config.UpdraftCooldown, Config.UpdraftGroundTime),
-			updraftAirUsed = record and record.updraftAirUsed or false,
+			dashAt = record and math.max(0, record.lastDash) or 0,
+			dashReadyAt = record and math.max(0, record.lastDash + record.skillStats.dashCooldown) or 0,
+			dashCooldown = record and record.skillStats.dashCooldown or SkillRules.Stats(data and data.skills).dashCooldown,
+			dashReady = isActive(player, record) and SkillRules.CanDash(timestamp, record.lastDash, record.skillStats.dashCooldown),
+			doubleJumpAt = record and math.max(0, record.lastDoubleJump) or 0,
+			doubleJumpReadyAt = record and math.max(0, record.lastDoubleJump + record.skillStats.doubleJumpCooldown) or 0,
+			doubleJumpCooldown = record and record.skillStats.doubleJumpCooldown or SkillRules.Stats(data and data.skills).doubleJumpCooldown,
+			doubleJumpReady = isActive(player, record) and SkillRules.CanDoubleJump(record.doubleJumpUsed,
+				record.groundedSince ~= nil, record.airborneSince, timestamp, nil, nil,
+				record.lastDoubleJump, record.skillStats.doubleJumpCooldown),
+			doubleJumpUsed = record and record.doubleJumpUsed or false,
+			doubleJumpSpeed = record and record.skillStats.doubleJumpSpeed or SkillRules.Stats(data and data.skills).doubleJumpSpeed,
 		},
-		best = data and data.best[mapId] or nil,
+		best = profiles:GetBest(player, mapId, record and record.skillLevels or (data and data.skills)),
+		bestLoadout = SkillRules.Key(record and record.skillLevels or (data and data.skills)),
 		saveStatus = profiles:GetStatus(player),
 		progression = profiles:GetProgression(player),
 		leaderboard = weeklyLeaderboard:Snapshot(),
@@ -314,7 +335,7 @@ local function broadcastState()
 end
 
 local function addEntrant(player)
-	if not profiles:IsReady(player) or roster[player] then
+	if phase ~= "Countdown" or player:GetAttribute("DasherReady") ~= true or not profiles:IsReady(player) or roster[player] then
 		return
 	end
 	local connected, occupied = 0, {}
@@ -338,11 +359,14 @@ local function addEntrant(player)
 		lastReset = -math.huge, resetCount = 0,
 		lastSample = timestamp,
 		currentAltitude = 0, peakAltitude = 0,
-		lastUpdraft = -math.huge, updraftAirUsed = false,
+		lastDash = -math.huge, lastDoubleJump = -math.huge, doubleJumpUsed = false,
+		skillLevels = SkillRules.Sanitize(profiles:Get(player).skills),
+		skillStats = SkillRules.Stats(profiles:Get(player).skills),
 	}
 	lastPlayedRound[player.UserId] = roundId
 	player:SetAttribute("IsRacing", phase == "Racing" and not priorFinish)
-	player:SetAttribute("UpdraftAt", 0)
+	player:SetAttribute("DashAt", 0)
+	player:SetAttribute("DoubleJumpAt", 0)
 	teleport(player, priorFinish and lobbyCFrame(player) or startCFrame(player), phase == "Countdown" and not priorFinish)
 	sendState(player)
 end
@@ -355,7 +379,7 @@ local function resetRun(player, reason, reasonCode)
 	record.lastReset = now()
 	record.gate = 0
 	record.lastGateAt = now()
-	record.updraftAirUsed = false
+	record.doubleJumpUsed = false
 	record.currentAltitude = 0
 	record.resetCount += 1
 	record.safeSupport = nil
@@ -395,13 +419,13 @@ local function intersectsBox(part, from, to, padding)
 end
 
 local function creditStages(player, record, completed, quiet)
-	local reached = TowerRules.ReachedStage(record.gate, completed, #gates)
+	local reached = SkillRules.NextStage(record.gate, completed, #gates)
 	if reached <= record.gate then return end
 	record.gate = reached
 	record.lastGateAt = now()
 	local coins, xp = 0, 0
-	-- Claims are stored by UserId outside the attempt record. Filling skipped
-	-- milestones is safe across falls, restarts and same-server reconnects.
+	-- Claims live outside the attempt: repeating an earlier sector after a fall
+	-- cannot farm coins, XP or quest progress in this round.
 	for stage = profiles:GetStageProgress(player, roundId) + 1, reached do
 		local awarded, stageCoins, stageXP = profiles:RecordStage(player, roundId, stage, #gates)
 		if awarded then coins += stageCoins; xp += stageXP end
@@ -418,15 +442,14 @@ end
 local function finishRun(player)
 	local record = roster[player]
 	if phase ~= "Racing" or not record or record.finished or record.forfeited or finishClaims[player.UserId]
-		or not profiles:IsReady(player) or record.runStartedAt <= 0 then
+		or not profiles:IsReady(player) or record.runStartedAt <= 0 or record.gate ~= #gates then
 		return
 	end
 	local elapsed = now() - record.runStartedAt
 	local routeLength = (finishPart.Position - startPart.Position).Magnitude
-	-- Validated crown contact ends the run. Exact rest history must not reject a
-	-- legitimate Updraft shortcut; grounded goal contact is checked by the caller.
+	-- Every section must be completed in order before exact supported goal contact.
 	if not TowerRules.CanFinish(phase, record, profiles:IsReady(player), elapsed,
-		routeLength / math.max(Config.WalkSpeed, Config.UpdraftSpeed)) then
+		routeLength / math.max(Config.WalkSpeed, Config.DashSpeed)) then
 		-- An early/unready contact cannot award a finish, but it also must not
 		-- destroy an otherwise valid attempt. Continue observing the player.
 		return
@@ -445,18 +468,23 @@ local function finishRun(player)
 	if weeklyLeaderboard.sessionOnly then
 		weeklyLeaderboard:Queue(player, profiles:Get(player).weekly)
 	end
-	local personalBest = profiles:SetBest(player, mapId, elapsed)
+	local personalBest = profiles:SetBest(player, mapId, elapsed, record.skillLevels)
 	if rank == 1 then
 		accelerationOwner = player
 		finalSprint = true
-		timeLeft = RoundClock.Cap(phaseClock, now(), Config.FirstFinishGrace or 90)
-		announce(player.DisplayName .. " reached the crown! Final sprint: " .. math.ceil(timeLeft) .. " seconds.")
+		timeLeft = RoundClock.Cap(phaseClock, now(), Config.FirstFinishGrace or 30)
+		announce(player.DisplayName .. " reached the finish! Final sprint: " .. math.ceil(timeLeft) .. " seconds.")
 	end
 	refreshLeaderstats(player)
+	local finishEffect = profiles:Get(player).finishEquipped
 	tell(player, "Finish", personalBest and "New personal best!" or "Run complete!", {
-		time = elapsed, rank = rank, coins = reward, xp = xp, personalBest = personalBest,
+		time = elapsed, rank = rank, coins = reward, xp = xp, personalBest = personalBest, finishEffect = finishEffect,
 	})
 	teleport(player, lobbyCFrame(player), false)
+	local _, celebrationRoot = characterParts(player)
+	if finishEffect ~= "none" and celebrationRoot then
+		SkillFX:FireAllClients("Finish", {userId = player.UserId, position = celebrationRoot.Position, finishEffect = finishEffect})
+	end
 	broadcastState()
 end
 
@@ -502,12 +530,14 @@ local function refreshGround(record, root, humanoid, timestamp, result)
 	end
 	if grounded then
 		record.groundedSince = record.groundedSince or timestamp
-		if timestamp - record.groundedSince >= Config.UpdraftGroundTime then
-			record.updraftAirUsed = false
+		record.airborneSince = nil
+		if timestamp - record.groundedSince >= Config.GroundTime then
+			record.doubleJumpUsed = false
 		end
 		record.airOriginY = root.Position.Y
 	else
 		record.groundedSince = nil
+		record.airborneSince = record.airborneSince or timestamp
 	end
 	return grounded, result and result.Instance or nil
 end
@@ -544,7 +574,7 @@ local function validateRacer(player, record, timestamp)
 	local extent = boundsPart and boundsPart.Size * 0.5 or Vector3.new(70, 300, 70)
 	if math.abs(boundPosition.X) > extent.X or math.abs(boundPosition.Z) > extent.Z
 		or math.abs(boundPosition.Y) > extent.Y then
-		resetRun(player, "Back to the base. Find your next landing.", "CourseBounds")
+		resetRun(player, "Back to the start. Find your next landing.", "CourseBounds")
 		return
 	end
 	if record.graceUntil and timestamp < record.graceUntil then
@@ -557,8 +587,13 @@ local function validateRacer(player, record, timestamp)
 	local routePrevious = record.lastWorldPosition or position
 	local support = groundSupport(root, humanoid, record, timestamp)
 	local grounded, groundPart = refreshGround(record, root, humanoid, timestamp, support)
-	local current, peak = TowerRules.Altitude(position.Y, startPart.Position.Y, finishPart.Position.Y, record.peakAltitude)
-	record.currentAltitude, record.peakAltitude = current, peak
+	local axis = horizontal(finishPart.Position - startPart.Position)
+	local length = math.max(1, axis.Magnitude)
+	local projected = axis.Magnitude > 0 and horizontal(position - startPart.Position):Dot(axis.Unit) or 0
+	local nextGate = gates[math.min(record.gate + 1, #gates)]
+	local cap = nextGate and horizontal(nextGate.Position - startPart.Position):Dot(axis.Unit) or length
+	local current = math.clamp(projected, 0, record.gate == #gates and length or math.clamp(cap, 0, length))
+	record.currentAltitude, record.peakAltitude = current, math.max(record.peakAltitude or 0, current)
 	-- The lower-body volume catches ankle-height killbrick borders as well as
 	-- torso-height rotating bars; sampling only root/feet points misses the legs.
 	local feet = rootToFeet(root, humanoid)
@@ -578,8 +613,8 @@ local function validateRacer(player, record, timestamp)
 	end
 	-- Only a real landing on an authored course surface grants progress. A
 	-- jump apex, scenery contact or arbitrary reported altitude grants nothing.
-	-- Branches and intentional Updraft shortcuts can reach a higher milestone
-	-- without touching one particular rest in every earlier sector.
+	-- Alternate lanes reconverge at each authored milestone. Future landings
+	-- cannot credit skipped sections.
 	if grounded and courseStages[groundPart] ~= nil then
 		creditStages(player, record, courseStages[groundPart], false)
 		-- Static verified landings are rollback anchors. Disappearing/moving
@@ -719,7 +754,7 @@ local function handleCharacter(player, character)
 		if record and not record.finished and not record.forfeited then
 			record.gate = 0
 			record.currentAltitude = 0
-			record.updraftAirUsed = false
+			record.doubleJumpUsed = false
 			record.lastGateAt = now()
 		end
 	end)
@@ -740,8 +775,12 @@ local function playerAdded(player)
 		return
 	end
 	player:SetAttribute("IsRacing", false)
+	player:SetAttribute("DasherReady", false)
 	player:SetAttribute("EquippedTrail", "ice")
-	player:SetAttribute("UpdraftAt", 0)
+	player:SetAttribute("EquippedTitle", "rookie")
+	player:SetAttribute("EquippedFinish", "none")
+	player:SetAttribute("DashAt", 0)
+	player:SetAttribute("DoubleJumpAt", 0)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
 	stats.Parent = player
@@ -761,6 +800,8 @@ local function playerAdded(player)
 			return
 		end
 		player:SetAttribute("EquippedTrail", data.equipped)
+		player:SetAttribute("EquippedTitle", data.titleEquipped)
+		player:SetAttribute("EquippedFinish", data.finishEquipped)
 		refreshLeaderstats(player)
 		if status == "saved" or status == "session" then
 			weeklyLeaderboard:Queue(player, data.weekly)
@@ -768,9 +809,7 @@ local function playerAdded(player)
 		if status == "error" then
 			tell(player, "Error", "Saved progress is unavailable. You can play, but this session will not be saved.")
 		end
-		if phase == "Racing" or phase == "Countdown" then
-			addEntrant(player)
-		end
+		-- Startup Play is explicit. Joining or reopening a menu never enrolls a racer.
 		sendState(player)
 	end)
 end
@@ -797,9 +836,10 @@ local function allowAction(player, action)
 end
 
 local knownActions = {
-	Ready = true, Restart = true, Accelerate = true, Buy = true, Equip = true,
-	Vote = true, Spectate = true, ClaimDaily = true, ClaimWeekly = true,
-	Updraft = true,
+	Ready = true, SetReady = true, Restart = true, Accelerate = true, Buy = true, Equip = true,
+	BuyTitle = true, EquipTitle = true, BuyFinish = true, EquipFinish = true,
+	Vote = true, Spectate = true, ClaimDaily = true, ClaimWeekly = true, ClaimQuest = true,
+	Dash = true, DoubleJump = true, BuyUpgrade = true,
 }
 Action.OnServerEvent:Connect(function(player, action, payload)
 	if type(action) ~= "string" or not knownActions[action] then
@@ -820,32 +860,89 @@ Action.OnServerEvent:Connect(function(player, action, payload)
 	end
 	if action == "Ready" then
 		sendState(player)
-	elseif action == "Updraft" then
-		local record = roster[player]
-		local _, root = characterParts(player)
-		local timestamp = now()
-		if not isActive(player, record) or not finiteVector(root.Position) or not finiteVector(root.AssemblyLinearVelocity)
-			or not TowerRules.UpdraftReady(timestamp, record.lastUpdraft,
-			record.updraftAirUsed, record.groundedSince, Config.UpdraftCooldown, Config.UpdraftGroundTime) then
-			tell(player, "SkillDenied", "Updraft needs a landing and its cooldown.", {skill = "Updraft"})
+	elseif action == "SetReady" then
+		if type(payload) ~= "boolean" then return end
+		if not profiles:IsReady(player) then
+			tell(player, "Error", "Your progress is still loading. Try Play again in a moment.")
+			sendState(player)
 			return
 		end
-		record.lastUpdraft = timestamp
-		record.updraftAirUsed = true
-		record.groundedSince = nil
-		record.airOriginY = root.Position.Y
-		record.impulsePendingUntil = timestamp + 0.5
-		local horizontalSpeed = horizontal(root.AssemblyLinearVelocity)
-		if horizontalSpeed.Magnitude > (Config.WalkSpeed * 1.35) then
-			horizontalSpeed = horizontalSpeed.Unit * (Config.WalkSpeed * 1.35)
+		local record = roster[player]
+		if not payload and record and not record.finished and not record.forfeited
+			and (phase == "Countdown" or phase == "Racing") then
+			tell(player, "Error", "Finish this race or choose Spectate before leaving the queue.")
+			return
 		end
-		local velocity = horizontalSpeed + Vector3.new(0, Config.UpdraftSpeed, 0)
-		player:SetAttribute("UpdraftAt", timestamp)
-		tell(player, "Updraft", "", {at = timestamp, velocity = velocity})
-		SkillFX:FireAllClients("Updraft", {userId = player.UserId, position = root.Position, at = timestamp})
+		player:SetAttribute("DasherReady", payload)
+		if not payload then votes[player] = nil end
+		-- An in-progress countdown/race is never joined halfway through. The next
+		-- round's one-shot enrollment keeps the complete intro and shared start.
+		sendState(player)
+	elseif action == "Dash" or action == "DoubleJump" then
+		local record = roster[player]
+		local _, root, humanoid = characterParts(player)
+		local timestamp = now()
+		if not isActive(player, record) or not root or not humanoid or not finiteVector(root.Position)
+			or not finiteVector(root.AssemblyLinearVelocity) then return end
+		local velocity, direction, duration
+		if action == "Dash" then
+			local planar = finiteVector(payload) and horizontal(payload) or nil
+			-- Finite Vector3 components can still overflow when their length is
+			-- calculated. Reject that case before normalization reaches physics.
+			if not planar or not finite(planar.Magnitude) or planar.Magnitude < 0.05
+				or not SkillRules.CanDash(timestamp, record.lastDash, record.skillStats.dashCooldown) then
+				tell(player, "SkillDenied", "Dash is recovering.", {skill = action}) return
+			end
+			direction = planar.Unit
+			duration = record.skillStats.dashDuration
+			velocity = direction * record.skillStats.dashSpeed + Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+			record.lastDash = timestamp
+			player:SetAttribute("DashAt", timestamp)
+		else
+			if not SkillRules.CooldownReady(timestamp, record.lastDoubleJump, record.skillStats.doubleJumpCooldown) then
+				tell(player, "SkillDenied", "Double jump is recovering.", {
+					skill = action, readyAt = record.lastDoubleJump + record.skillStats.doubleJumpCooldown,
+					cooldown = record.skillStats.doubleJumpCooldown,
+				}) return
+			end
+			local support = groundSupport(root, humanoid, record, timestamp)
+			local grounded = support ~= nil
+			if not grounded and not record.airborneSince then
+				record.airborneSince = timestamp
+			end
+			-- A rising sample can be newer than the request's round trip. Do not
+			-- deny a real jump merely because the server observed it <60ms ago.
+			local heightAboveLastGround = root.Position.Y - (record.airOriginY or root.Position.Y)
+			if not SkillRules.CanDoubleJump(record.doubleJumpUsed, grounded, record.airborneSince, timestamp,
+				root.AssemblyLinearVelocity.Y, heightAboveLastGround, record.lastDoubleJump, record.skillStats.doubleJumpCooldown) then
+				tell(player, "SkillDenied", "Double jump needs air and a fresh landing.", {skill = action}) return
+			end
+			record.lastDoubleJump = timestamp
+			record.doubleJumpUsed = true
+			record.groundedSince = nil
+			record.airOriginY = root.Position.Y
+			record.impulsePendingUntil = timestamp + 0.5
+			local planar = horizontal(root.AssemblyLinearVelocity)
+			local maxSpeed = timestamp - record.lastDash <= record.skillStats.dashDuration + 0.75
+				and record.skillStats.dashSpeed or Config.WalkSpeed * 1.35
+			if planar.Magnitude > maxSpeed then planar = planar.Unit * maxSpeed end
+			velocity = planar + Vector3.new(0, record.skillStats.doubleJumpSpeed, 0)
+			direction = planar.Magnitude > 0 and planar.Unit or horizontal(root.CFrame.LookVector)
+			duration = 0
+			player:SetAttribute("DoubleJumpAt", timestamp)
+		end
+		root.AssemblyLinearVelocity = velocity
+		tell(player, action, "", {at = timestamp, velocity = velocity, duration = duration})
+		SkillFX:FireAllClients(action, {userId = player.UserId, position = root.Position, at = timestamp, direction = direction})
+		sendState(player)
+	elseif action == "BuyUpgrade" then
+		local ok, message = profiles:BuyUpgrade(player, payload)
+		refreshLeaderstats(player)
+		if ok then task.spawn(function() profiles:Save(player, false) end) end
+		tell(player, ok and "Upgrade" or "Error", message, {id = payload})
 		sendState(player)
 	elseif action == "Vote" then
-		if phase ~= "Intermission" or not profiles:IsReady(player) or type(payload) ~= "string"
+		if phase ~= "Intermission" or player:GetAttribute("DasherReady") ~= true or not profiles:IsReady(player) or type(payload) ~= "string"
 			or #payload > 32 or not table.find(voteOptions, payload) then
 			return
 		end
@@ -868,12 +965,14 @@ Action.OnServerEvent:Connect(function(player, action, payload)
 		end
 		spectating[player] = payload
 		sendState(player)
-	elseif action == "ClaimDaily" or action == "ClaimWeekly" then
+	elseif action == "ClaimDaily" or action == "ClaimWeekly" or action == "ClaimQuest" then
 		local ok, message
 		if action == "ClaimDaily" then
 			ok, message = profiles:ClaimDaily(player)
-		else
+		elseif action == "ClaimWeekly" then
 			ok, message = profiles:ClaimWeekly(player)
+		else
+			ok, message = profiles:ClaimQuest(player)
 		end
 		if ok then
 			refreshLeaderstats(player)
@@ -886,26 +985,25 @@ Action.OnServerEvent:Connect(function(player, action, payload)
 	elseif action == "Restart" then
 		resetRun(player, "Fresh attempt. The clock keeps running.")
 	elseif action == "Accelerate" then
-		if phase == "Racing" and accelerationOwner == player and not accelerated and timeLeft > 12 then
-			accelerated = true
-			accelerateAt = now() + 3
-			announce("Clock boost in 3 seconds. Keep moving!")
-			broadcastState()
-		end
-	elseif action == "Buy" or action == "Equip" then
+		return
+	elseif action == "Buy" or action == "Equip" or action == "BuyTitle" or action == "EquipTitle"
+		or action == "BuyFinish" or action == "EquipFinish" then
 		if type(payload) ~= "string" or #payload > 24 then
 			return
 		end
 		local ok, message
-		if action == "Buy" then
-			ok, message = profiles:Buy(player, payload)
+		local category = string.find(action, "Title", 1, true) and "Title"
+			or (string.find(action, "Finish", 1, true) and "Finish") or "Trail"
+		if string.sub(action, 1, 3) == "Buy" then
+			ok, message = profiles:Buy(player, payload, category)
 		else
-			ok, message = profiles:Equip(player, payload)
+			ok, message = profiles:Equip(player, payload, category)
 		end
 		if ok then
-			player:SetAttribute("EquippedTrail", payload)
+			player:SetAttribute("Equipped" .. category, payload)
 			refreshLeaderstats(player)
-			tell(player, "Purchase", message, {id = payload, coins = profiles:Get(player).coins})
+			tell(player, "Purchase", message, {id = payload, category = category, coins = profiles:Get(player).coins})
+			task.spawn(function() profiles:Save(player, false) end)
 		else
 			tell(player, "Error", message)
 		end
@@ -988,6 +1086,7 @@ local function waitPhase(duration, alreadyStarted)
 		if #Players:GetPlayers() == 0 then
 			return false
 		end
+		if phase == "Intermission" and #eligiblePlayers() == 0 then return false end
 	end
 	return not stopping
 end
@@ -996,7 +1095,7 @@ local function runRounds()
 	while not stopping do
 		phase = "Waiting"
 		beginPhaseClock(0)
-		while #Players:GetPlayers() == 0 and not stopping do
+		while #eligiblePlayers() == 0 and not stopping do
 			task.wait(0.3)
 		end
 		if stopping then
@@ -1030,7 +1129,7 @@ local function runRounds()
 		-- addEntrant sends an individual snapshot. Publish its real deadline
 		-- before enrollment so no client starts the intro with a stale zero.
 		beginPhaseClock(timings.countdown)
-		for _, player in RoundRules.SelectEntrants(Players:GetPlayers(), lastPlayedRound, Config.MaxRacers or 10) do
+		for _, player in eligiblePlayers() do
 			addEntrant(player)
 		end
 		if not waitPhase(timings.countdown, true) then
@@ -1076,7 +1175,7 @@ local function runRounds()
 	end
 end
 
--- The first lobby visit should already show what players will climb.
+-- The first lobby visit already has a course ready for its preview.
 -- This uses the same active-map slot; the voted tower replaces it at countdown.
 loadMap(Config.MapOrder[1])
 applyLobbyLighting()

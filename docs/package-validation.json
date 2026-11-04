@@ -1,0 +1,97 @@
+{
+  "passed": true,
+  "checks": 73,
+  "failed": [],
+  "place": {
+    "file": "Dasher.rbxlx",
+    "bytes": 1682622,
+    "sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c"
+  },
+  "scripts": [
+    {
+      "file": "src/client/DasherClient.client.luau",
+      "raw_sha256": "49daca279b5573524807f6e73a93b7a115926b432319f79c61227ca8ae36277c",
+      "canonical_sha256": "e852458d546a98aafb4abc4252f318c43210603b98f77337caacb1c159272469",
+      "embedded_sha256": "e852458d546a98aafb4abc4252f318c43210603b98f77337caacb1c159272469",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/server/CourseMotion.luau",
+      "raw_sha256": "e30bc5e8b1615399ca009d33995c25a3bdaf68c63ed18f69ce055dfe344b2ff3",
+      "canonical_sha256": "d1736c8742669e755defd5da1b0a398b2c544f35e96d36df73672d4c4803439b",
+      "embedded_sha256": "d1736c8742669e755defd5da1b0a398b2c544f35e96d36df73672d4c4803439b",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/server/DasherServer.server.luau",
+      "raw_sha256": "f430793c6a44fad63f55484feed02748b75a690a24792f08499a4aa1b88d3a7a",
+      "canonical_sha256": "bb97947b8e540d2d6445e8b1acb084eae1f37c98d576e725322bfa63f60f8eb1",
+      "embedded_sha256": "bb97947b8e540d2d6445e8b1acb084eae1f37c98d576e725322bfa63f60f8eb1",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/server/ProfileStore.luau",
+      "raw_sha256": "3529abc2bb80431aa1315c87263fd9ba5ceec217a956674bad0b2aa3ac22826c",
+      "canonical_sha256": "3bc9952ba728272511ff47ca4bc55a5491c99fc43e9e3f5464fbe0fa3079d5a0",
+      "embedded_sha256": "3bc9952ba728272511ff47ca4bc55a5491c99fc43e9e3f5464fbe0fa3079d5a0",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/server/RoundRules.luau",
+      "raw_sha256": "ea35d8ff486442a7ef49c09d9207009b8b9f7e3fe5d96d23519c6bb0780f9419",
+      "canonical_sha256": "ea35d8ff486442a7ef49c09d9207009b8b9f7e3fe5d96d23519c6bb0780f9419",
+      "embedded_sha256": "ea35d8ff486442a7ef49c09d9207009b8b9f7e3fe5d96d23519c6bb0780f9419",
+      "line_endings_normalized": false
+    },
+    {
+      "file": "src/server/TowerRules.luau",
+      "raw_sha256": "25db7418cc6364cb36493cf52435a5a27a4ff1afb2522325b3b508b1d3bf435a",
+      "canonical_sha256": "431be06d7f2cefe607f2141104daa8a86d0026990dffef383cdfc9304094e3f3",
+      "embedded_sha256": "431be06d7f2cefe607f2141104daa8a86d0026990dffef383cdfc9304094e3f3",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/server/WeeklyLeaderboard.luau",
+      "raw_sha256": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
+      "canonical_sha256": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
+      "embedded_sha256": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
+      "line_endings_normalized": false
+    },
+    {
+      "file": "src/shared/Config.luau",
+      "raw_sha256": "9dfedfecabfcc0f2a43820aaa26accfee6395a0c64567b5bdb08f5dfe705ce11",
+      "canonical_sha256": "a0db5da628f00efade80a1cc9158f07973608c8993e58511f0ce6836972dee0c",
+      "embedded_sha256": "a0db5da628f00efade80a1cc9158f07973608c8993e58511f0ce6836972dee0c",
+      "line_endings_normalized": true
+    },
+    {
+      "file": "src/shared/ResetHold.luau",
+      "raw_sha256": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
+      "canonical_sha256": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
+      "embedded_sha256": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
+      "line_endings_normalized": false
+    },
+    {
+      "file": "src/shared/RoundClock.luau",
+      "raw_sha256": "a27ea90c4fb03282b621b3c289e1d1f0a9cc2936b85056b33abe02c3034319e3",
+      "canonical_sha256": "a27ea90c4fb03282b621b3c289e1d1f0a9cc2936b85056b33abe02c3034319e3",
+      "embedded_sha256": "a27ea90c4fb03282b621b3c289e1d1f0a9cc2936b85056b33abe02c3034319e3",
+      "line_endings_normalized": false
+    },
+    {
+      "file": "src/shared/SkillRules.luau",
+      "raw_sha256": "f50f20c740f8f9e2dfc01a06e69c2529b03ea140ee083afef7b6e197b4773f1e",
+      "canonical_sha256": "f50f20c740f8f9e2dfc01a06e69c2529b03ea140ee083afef7b6e197b4773f1e",
+      "embedded_sha256": "f50f20c740f8f9e2dfc01a06e69c2529b03ea140ee083afef7b6e197b4773f1e",
+      "line_endings_normalized": false
+    }
+  ],
+  "compilation": {
+    "status": "passed",
+    "files": 11,
+    "errors": []
+  },
+  "source_comparison": "Exact UTF-8 byte comparison after XML 1.0 CRLF/CR-to-LF normalization; raw and canonical source hashes are retained.",
+  "qa_scope": "No shipped QA instances, appended fixtures, or enabled timing flags. Inherited Studio-only timing readers remain dormant in production source.",
+  "limits": "Static source/package validation only. Does not prove native physics, 10-player concurrency, device input, live persistence, or published availability."
+}

@@ -1,28 +1,5 @@
--- Scalar tower rules are independent of Roblox services and deterministic in tests.
+-- Contact and moving-terrain rules. Name retained for the CourseMotion contract.
 local TowerRules = {}
-
-function TowerRules.Altitude(y, baseY, finishY, previousPeak)
-	local height = math.max(1, finishY - baseY)
-	local current = math.clamp(y - baseY, 0, height)
-	return current, math.max(previousPeak or 0, current), height, current / height
-end
-
-function TowerRules.UpdraftReady(timestamp, lastUse, airborneUsed, groundedSince, cooldown, groundTime)
-	if timestamp - lastUse < cooldown then
-		return false
-	end
-	return not airborneUsed or (groundedSince ~= nil and timestamp - groundedSince >= groundTime)
-end
-
-function TowerRules.ReachedStage(current, completed, total)
-	-- CompletedStage is authored by the server, never supplied by a remote.
-	-- A legitimate branch can bypass a particular rest without losing progress.
-	if type(completed) ~= "number" or completed ~= completed or completed % 1 ~= 0
-		or completed < 0 or completed > total then
-		return current
-	end
-	return math.max(current, completed)
-end
 
 function TowerRules.CanFinish(phase, record, profileReady, elapsed, minimumTime)
 	return phase == "Racing" and record ~= nil and not record.finished and not record.forfeited

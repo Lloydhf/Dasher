@@ -1,680 +1,194 @@
-"""Dasher Ascent: open-air towers with honest jump gaps.
-
-build_world() returns Roblox XML instances for Workspace/Lobby and
-ServerStorage/Maps. COURSE_METADATA exposes the intended traversable routes.
-Decorative art is non-collidable; route surfaces and the solid hurdle collide.
-"""
-from __future__ import annotations
-
-import itertools
-import math
-import xml.etree.ElementTree as ET
-
-COURSE_METADATA = {}
-_ids = itertools.count(1)
-
-COLORS = {
-    'ink': (22, 32, 49), 'navy': (32, 49, 68), 'white': (233, 240, 244),
-    'cyan': (69, 229, 239), 'gold': (255, 201, 91), 'red': (255, 91, 108),
-    'muted': (126, 159, 178), 'pink': (232, 107, 242),
-}
-MATERIALS = {'smooth': 272, 'neon': 288, 'metal': 1088, 'concrete': 816,
-             'glass': 1568, 'plastic': 256}
-
-
-def item(cls, name, parent=None):
-    node = ET.Element('Item', {'class': cls, 'referent': f'RBX_DASHER_WORLD_{next(_ids):06d}'})
-    props = ET.SubElement(node, 'Properties')
-    scalar(node, 'string', 'Name', name)
-    if parent is not None:
-        parent.append(node)
-    return node
-
-
-def scalar(node, typ, name, value):
-    props = node.find('Properties')
-    child = ET.SubElement(props, typ, {'name': name})
-    child.text = str(value).lower() if isinstance(value, bool) else str(value)
-    return child
-
-
-def vector(node, name, xyz):
-    elem = ET.SubElement(node.find('Properties'), 'Vector3', {'name': name})
-    for key, val in zip(('X', 'Y', 'Z'), xyz):
-        ET.SubElement(elem, key).text = f'{val:.6g}'
-
-
-def color(node, name, rgb):
-    elem = ET.SubElement(node.find('Properties'), 'Color3', {'name': name})
-    for key, val in zip(('R', 'G', 'B'), rgb):
-        ET.SubElement(elem, key).text = f'{val / 255:.8g}'
-
-
-def frame(node, pos, yaw=0, roll=0):
-    elem = ET.SubElement(node.find('Properties'), 'CoordinateFrame', {'name': 'CFrame'})
-    # R_y(yaw) R_z(roll); the route itself stays axis aligned for clean collision.
-    a, b = math.radians(yaw), math.radians(roll)
-    ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
-    vals = (*pos, ca*cb, -ca*sb, sa, sb, cb, 0, -sa*cb, sa*sb, ca)
-    for key, val in zip(('X','Y','Z','R00','R01','R02','R10','R11','R12','R20','R21','R22'), vals):
-        ET.SubElement(elem, key).text = f'{val:.9g}'
-
-
-def part(parent, name, pos, size, rgb, *, collide=False, material='smooth',
-         transparency=0, yaw=0, roll=0, shape=1, reflectance=0, cls='Part', touch=False):
-    node = item(cls, name, parent)
-    frame(node, pos, yaw, roll)
-    vector(node, 'size', size)
-    r, g, b = rgb
-    scalar(node, 'Color3uint8', 'Color3uint8', (255 << 24) | (r << 16) | (g << 8) | b)
-    scalar(node, 'bool', 'Anchored', True)
-    scalar(node, 'bool', 'CanCollide', collide)
-    scalar(node, 'bool', 'CanTouch', touch)
-    scalar(node, 'bool', 'CanQuery', collide)
-    scalar(node, 'bool', 'CastShadow', material != 'neon' and transparency < .8)
-    scalar(node, 'float', 'Transparency', transparency)
-    scalar(node, 'float', 'Reflectance', reflectance)
-    scalar(node, 'token', 'Material', MATERIALS[material])
-    scalar(node, 'token', 'TopSurface', 0)
-    scalar(node, 'token', 'BottomSurface', 0)
-    if cls == 'Part':
-        scalar(node, 'token', 'shape', shape)
-    return node
-
-
-def sign(parent, name, text, pos, size, *, bg=None, fg=None, face=2, yaw=0, text_size=42, title=False):
-    p = part(parent, name, pos, size, bg or COLORS['ink'], yaw=yaw)
-    gui = item('SurfaceGui', name+'Display', p)
-    scalar(gui, 'token', 'Face', face)
-    scalar(gui, 'bool', 'AlwaysOnTop', False)
-    scalar(gui, 'float', 'LightInfluence', 0)
-    scalar(gui, 'float', 'MaxDistance', 210)
-    canvas = ET.SubElement(gui.find('Properties'), 'Vector2', {'name': 'CanvasSize'})
-    ET.SubElement(canvas, 'X').text = '1000'
-    ET.SubElement(canvas, 'Y').text = str(max(100, int(1000*size[1]/max(size[0],1))))
-    label = item('TextLabel', name+'Text', gui)
-    scalar(label, 'string', 'Text', text)
-    scalar(label, 'float', 'BackgroundTransparency', 1)
-    color(label, 'TextColor3', fg or COLORS['white'])
-    scalar(label, 'float', 'TextSize', text_size)
-    scalar(label, 'bool', 'TextScaled', True)
-    scalar(label, 'bool', 'TextWrapped', True)
-    scalar(label, 'token', 'Font', 26 if title else 35)  # FredokaOne / Nunito
-    scalar(label, 'token', 'TextXAlignment', 2)
-    scalar(label, 'token', 'TextYAlignment', 1)
-    udim = ET.SubElement(label.find('Properties'), 'UDim2', {'name': 'Size'})
-    for key,val in [('XS',.91),('XO',0),('YS',.78),('YO',0)]:
-        ET.SubElement(udim,key).text=str(val)
-    udim = ET.SubElement(label.find('Properties'), 'UDim2', {'name': 'Position'})
-    for key,val in [('XS',.045),('XO',0),('YS',.11),('YO',0)]:
-        ET.SubElement(udim,key).text=str(val)
-    return p
-
-
-def light(parent, name, rgb, brightness=1.5, radius=22):
-    p = item('PointLight', name, parent)
-    color(p, 'Color', rgb)
-    scalar(p, 'float', 'Brightness', brightness)
-    scalar(p, 'float', 'Range', radius)
-    scalar(p, 'bool', 'Shadows', False)
-
-
-def beam(parent, name, a, b, width, rgb, material='metal'):
-    # General CFrame basis; cylinder axis is local X, so rods use block geometry.
-    delta = [b[i]-a[i] for i in range(3)]
-    length = math.sqrt(sum(d*d for d in delta))
-    zaxis = [d/length for d in delta]
-    up = [0,1,0] if abs(zaxis[1]) < .95 else [1,0,0]
-    xaxis = [up[1]*zaxis[2]-up[2]*zaxis[1], up[2]*zaxis[0]-up[0]*zaxis[2], up[0]*zaxis[1]-up[1]*zaxis[0]]
-    norm = math.sqrt(sum(d*d for d in xaxis))
-    xaxis = [d/norm for d in xaxis]
-    yaxis = [zaxis[1]*xaxis[2]-zaxis[2]*xaxis[1], zaxis[2]*xaxis[0]-zaxis[0]*xaxis[2], zaxis[0]*xaxis[1]-zaxis[1]*xaxis[0]]
-    node=part(parent,name,tuple((a[i]+b[i])/2 for i in range(3)),(width,width,length),rgb,material=material)
-    cf=node.find("Properties/CoordinateFrame[@name='CFrame']")
-    for row in range(3):
-        for col,axis in enumerate((xaxis,yaxis,zaxis)):
-            cf.find(f'R{row}{col}').text=f'{axis[row]:.9g}'
-    return node
-
-
-THEMES={
- 'Helix':dict(title='HELIX',base=(45,54,76),accent=(155,191,255),surface=(217,229,248),colors=[(117,158,224),(151,138,223),(126,175,235),(155,155,230),(110,159,224),(154,136,220),(122,169,232),(166,164,231)]),
- 'Canopy':dict(title='CANOPY',base=(54,77,67),accent=(167,224,172),surface=(222,231,208),colors=[(125,176,137),(100,176,148),(173,186,129),(133,177,140),(102,173,140),(179,179,126),(114,178,155),(158,191,146)]),
- 'Reactor':dict(title='REACTOR',base=(42,61,72),accent=(100,224,235),surface=(204,222,229),colors=[(105,161,185),(90,181,190),(111,167,188),(109,183,199),(99,157,181),(106,184,198),(114,166,191),(123,192,201)]),
-}
-SECTOR_TYPES=('precision','angle_beams','shuttle','blink','wall_ledge','shuttle','blink','crown_steps')
-SECTOR_NAMES=('SPLIT STEPS','ZIGZAG','TRANSFER','PHASE SHIFT','WALL WALK','CROSSING','TEMPO','FINAL ASCENT')
-GRAVITY, WALK_SPEED, JUMP_SPEED, UPDRAFT_SPEED = 196.2, 20, 52, 88
-
-
-def value(parent,cls,name,val):
-    node=item(cls,name,parent)
-    if cls=='Vector3Value':vector(node,'Value',val)
-    else:scalar(node,'string' if cls=='StringValue' else ('int' if cls=='IntValue' else 'double'),'Value',val)
-    return node
-
-
-def rotate(x,z,quarter):
-    for _ in range(quarter%4):x,z=-z,x
-    return x,z
-
-
-def local_point(p,x,z):
-    a=math.radians(p.get('yaw',0));c,s=math.cos(a),math.sin(a)
-    dx,dz=x-p['x'],z-p['z']
-    return c*dx-s*dz,s*dx+c*dz
-
-
-def corners(p):
-    a=math.radians(p.get('yaw',0));c,s=math.cos(a),math.sin(a)
-    return [(p['x']+c*x+s*z,p['z']-s*x+c*z) for x,z in [(-p['width']/2,-p['depth']/2),(p['width']/2,-p['depth']/2),(p['width']/2,p['depth']/2),(-p['width']/2,p['depth']/2)]]
-
-
-def point_segment_distance(p,a,b):
-    dx,dz=b[0]-a[0],b[1]-a[1]
-    t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)))
-    return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)
-
-
-def inside(p,x,z,padding=0):
-    lx,lz=local_point(p,x,z)
-    return abs(lx)<p['width']/2+padding and abs(lz)<p['depth']/2+padding
-
-
-def rectangle_gap(a,b):
-    ac,bc=corners(a),corners(b)
-    separated=False
-    for p in (a,b):
-        yaw=math.radians(p.get('yaw',0))
-        for axis in ((math.cos(yaw),-math.sin(yaw)),(math.sin(yaw),math.cos(yaw))):
-            av=[x*axis[0]+z*axis[1] for x,z in ac];bv=[x*axis[0]+z*axis[1] for x,z in bc]
-            if max(av)<min(bv) or max(bv)<min(av):separated=True
-    if not separated:return 0
-    return min(point_segment_distance(v,edge[i],edge[(i+1)%4]) for points,edge in ((ac,bc),(bc,ac)) for v in points for i in range(4))
-
-
-def motion_positions(p):
-    if p.get('motion')!='Shuttle':return [p]
-    tx,ty,tz=p['travel']
-    return [dict(p,x=p['x']+tx*f,z=p['z']+tz*f,top=p['top']+ty*f) for f in (0,.25,.5,.75,1)]
-
-
-def clear_headroom(route):
-    # Centre and departure lane must never be under the next sector. A normal
-    # R15 avatar needs >6.2 studs; lift launch needs the full ballistic apex.
-    for standing in route:
-        limit=25.7 if standing['kind']=='updraft_launch' else 6.2
-        for s in motion_positions(standing):
-            for upper in route:
-                if standing['name']==upper['name']:continue
-                for u in motion_positions(upper):
-                    clearance=u['top']-1.25-s['top']
-                    if 0<clearance<limit and inside(u,s['x'],s['z'],1.1):return False
-    return True
-
-
-def transition_metrics(previous,target):
-    # Exit from the far dock, board at the near dock. All distances use actual
-    # rectangle edges, not just centre distance (important on narrow beams).
-    previous=motion_positions(previous)[-1]
-    rise=target['top']-previous['top'];gap=rectangle_gap(previous,target)
-    speed=UPDRAFT_SPEED if target['updraft'] else JUMP_SPEED
-    disc=speed*speed-2*GRAVITY*rise
-    flight=(speed+math.sqrt(disc))/GRAVITY if disc>=0 else 0
-    return dict(from_name=previous['name'],to_name=target['name'],rise=rise,gap=gap,
-                flight=flight,range=WALK_SPEED*flight,landing_margin=WALK_SPEED*flight-gap,
-                updraft=target['updraft'])
-
-
-def approach_points(previous,target,inset=.5,obstacles=None):
-    """Return edge takeoff/landing hints, inset into both real support faces.
-
-    These are advisory metadata for native QA, not runtime teleport targets.
-    Taking every jump from slab centre would incorrectly reject these deliberate
-    running jumps. The returned horizontal distance must fit the actual parabola.
-    """
-    authored_previous=previous
-    previous=motion_positions(previous)[-1]
-    # Beam kill rails occupy the side margins. Plan the jump through the safe
-    # centre lane, not through a physically solid but lethal slab corner.
-    if previous.get('index') in (10,38):previous=dict(previous,depth=previous['depth']-2.4)
-    if target.get('index') in (10,38):target=dict(target,depth=target['depth']-2.4)
-    ac,bc=corners(previous),corners(target)
-    candidates=[]
-    for reverse,(pts,edges) in enumerate(((ac,bc),(bc,ac))):
-        for p in pts:
-            for i,a in enumerate(edges):
-                b=edges[(i+1)%4];dx,dz=b[0]-a[0],b[1]-a[1]
-                t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)))
-                q=(a[0]+t*dx,a[1]+t*dz)
-                candidates.append((math.dist(p,q),q,p) if reverse else (math.dist(p,q),p,q))
-    _,a,b=min(candidates)
-    def pull_in(point,p):
-        dx,dz=p['x']-point[0],p['z']-point[1];length=math.hypot(dx,dz)
-        return (point[0]+dx/max(length,1)*inset,point[1]+dz/max(length,1)*inset)
-    a,b=pull_in(a,previous),pull_in(b,target)
-    hint=dict(takeoff=(a[0],previous['top'],a[1]),landing=(b[0],target['top'],b[1]),distance=math.dist(a,b))
-    return clear_jump_approach(authored_previous,target,hint,obstacles) if obstacles is not None else hint
-
-
-def capsule_hits_surface(p,x,feet,z):
-    """Conservative upright R15 capsule against an oriented 1.25-stud slab."""
-    radius,height=1.0,5.5
-    lx,lz=local_point(p,x,z)
-    dx=max(0,abs(lx)-p['width']/2);dz=max(0,abs(lz)-p['depth']/2)
-    low,high=feet+radius,feet+height-radius
-    dy=max(0,p['top']-1.25-high,low-p['top'])
-    return dx*dx+dz*dz+dy*dy<radius*radius-.001
-
-
-def jump_corridor(previous,target,takeoff,landing,obstacles):
-    """Check ground approach, 120Hz ballistic capsule, and landing exit.
-
-    Updraft first clears the receiver height vertically, as a human can do with
-    Q before moving toward it. The returned delay makes this requirement visible
-    to QA instead of silently assuming a horizontally instantaneous takeoff.
-    """
-    speed=UPDRAFT_SPEED if target['updraft'] else JUMP_SPEED
-    rise=target['top']-previous['top'];disc=speed*speed-2*GRAVITY*rise
-    flight=(speed+math.sqrt(disc))/GRAVITY
-    delay=(speed-math.sqrt(speed*speed-2*GRAVITY*(rise+.5)))/GRAVITY if target['updraft'] else 0
-    distance=math.dist(takeoff,landing)
-    if distance>WALK_SPEED*(flight-delay)-.05:return False,'horizontal_range',delay
-    for a,b,y in (((previous['x'],previous['z']),takeoff,previous['top']),
-                  (landing,(target['x'],target['z']),target['top'])):
-        for step in range(17):
-            f=step/16;x=a[0]+(b[0]-a[0])*f;z=a[1]+(b[1]-a[1])*f
-            for slab in obstacles:
-                if slab['name'] not in (previous['name'],target['name']) and capsule_hits_surface(slab,x,y,z):
-                    return False,'ground_overhang:'+slab['name'],delay
-    steps=math.ceil(flight*120)
-    for step in range(1,steps):
-        time=flight*step/steps;f=min(1,max(0,time-delay)*WALK_SPEED/max(distance,.01))
-        x=takeoff[0]+(landing[0]-takeoff[0])*f;z=takeoff[1]+(landing[1]-takeoff[1])*f
-        feet=previous['top']+speed*time-GRAVITY*time*time/2
-        for slab in obstacles:
-            if capsule_hits_surface(slab,x,feet,z):return False,'jump_obstruction:'+slab['name'],delay
-    return True,'clear',delay
-
-
-def approach_grid(p):
-    width,depth=p['width'],p['depth']
-    if p.get('index') in (10,38):depth-=2.4
-    halfx,halfz=max(.1,width/2-.5),max(.1,depth/2-.5)
-    angle=math.radians(p.get('yaw',0));c,s=math.cos(angle),math.sin(angle)
-    return [(p['x']+c*x*halfx+s*z*halfz,p['z']-s*x*halfx+c*z*halfz)
-            for x in (-1,-.66,-.33,0,.33,.66,1) for z in (-1,-.66,-.33,0,.33,.66,1)]
-
-
-def clear_jump_approach(authored_previous,target,hint,all_surfaces):
-    previous=motion_positions(authored_previous)[-1]
-    speed=UPDRAFT_SPEED if target['updraft'] else JUMP_SPEED
-    max_top=previous['top']+speed*speed/(2*GRAVITY)+5.5
-    # Use the actual far/near dock for this pair, not every duplicate phase of
-    # the same moving slab. Other movers are swept across their full travel.
-    slabs=[previous,target]+[p for other in all_surfaces if other['name'] not in (previous['name'],target['name'])
-                              for p in motion_positions(other) if previous['top']-1<p['top']<max_top+1.25]
-    a=(hint['takeoff'][0],hint['takeoff'][2]);b=(hint['landing'][0],hint['landing'][2])
-    clear,reason,delay=jump_corridor(previous,target,a,b,slabs)
-    if clear:return dict(hint,corridor_checked=True,horizontal_delay=delay,corridor_adjusted=False)
-    rise=target['top']-previous['top']
-    flight=(speed+math.sqrt(speed*speed-2*GRAVITY*rise))/GRAVITY
-    max_range=WALK_SPEED*(flight-delay)-.05
-    candidates=sorted((math.dist(a,b),a,b) for a in approach_grid(previous) for b in approach_grid(target) if math.dist(a,b)<max_range)
-    for distance,a,b in candidates:
-        clear,_,delay=jump_corridor(previous,target,a,b,slabs)
-        if clear:
-            return dict(takeoff=(a[0],previous['top'],a[1]),landing=(b[0],target['top'],b[1]),distance=distance,
-                        corridor_checked=True,horizontal_delay=delay,corridor_adjusted=True,original_obstruction=reason)
-    raise AssertionError(('No clear avatar jump corridor',previous['name'],target['name'],reason))
-
-
-def transitions_valid(route):
-    for previous,target in zip(route,route[1:]):
-        m=transition_metrics(previous,target)
-        if target['updraft']:
-            if not 12<=m['rise']<=15 or m['gap']>8:return False
-        else:
-            if not -1<=m['rise']<=3.5 or m['gap']>8.60001:return False
-        if m['landing_margin']<1.1:return False
-        if inside(target,previous['x'],previous['z'],.8):return False
-    return True
-
-
-def template(theme,kind):
-    if kind=='shuttle':
-        return [(0,16),(0,29),(31,29),(45,29),(43,14),(30,8),(17,3),(0,0)],[(11,9),(22,17)],[]
-    if theme=='Canopy':
-        return [(12,14),(25,17),(32,5),(45,3),(42,-12),(29,-19),(16,-11),(0,0)],[(15,-2),(27,-8)],[(33,16),(20,20),(8,13)]
-    if theme=='Reactor':
-        return [(0,16),(13,22),(26,22),(42,22),(44,7),(30,5),(17,0),(0,0)],[(13,1),(25,8)],[(29,34),(17,25),(7,14)]
-    return [(0,16),(12,24),(24,16),(40,16),(43,1),(31,-6),(18,-7),(0,0)],[(15,-4),(27,3)],[(28,27),(16,22),(5,14)]
-
-
-def authored_sector(theme,sector,quarter):
-    kind=SECTOR_TYPES[sector-1]
-    points,pre,post=template(theme,kind)
-    if theme=='Canopy' and sector==1:points[0]=(15,19)
-    if kind=='wall_ledge':points[0]=(points[0][0],points[0][1]+1)
-    base=22+(sector-1)*26
-    heights=(1.5,3.5,5,19,20.5,22,24,26)
-    route=[];alts=[]
-    for step,((px,pz),height) in enumerate(zip(points,heights),1):
-        x,z=rotate(px,pz,quarter)
-        w=d=5 if step==1 else 4.8
-        padkind='precision'
-        if step in (6,7):w=d=5.6
-        if theme=='Reactor' and step==6:w=d=6.2
-        if kind=='angle_beams' and step in (2,6):w,d,padkind=7,3.2,'balance'
-        if kind=='wall_ledge' and step in (1,5):w,d,padkind=4,10,'wall_ledge'
-        if kind=='wall_ledge' and theme=='Reactor' and step==5:w=5
-        if kind=='crown_steps' and step in (1,2,5):w=d=4.8
-        if step==3:w=d=9.2;padkind='updraft_launch'
-        if step==4:w=d=10;padkind='updraft_receiver'
-        if step==8:w=d=14;padkind='sector_rest'
-        if kind=='shuttle' and step==2:w=d=6;padkind='shuttle'
-        if kind=='blink' and step in (5,6):padkind='blink'
-        p=dict(name=f'P{(sector-1)*8+step:03d}',index=(sector-1)*8+step,x=x,z=z,top=base+height,width=w,depth=d,
-               yaw=-quarter*90,section=sector,completed_stage=sector if step==8 else sector-1,
-               updraft=step==4,kind=padkind,sector_type=kind,branch='main')
-        if padkind=='shuttle':
-            tx,tz=rotate(18,0,quarter);p.update(motion='Shuttle',travel=(tx,0,tz),period=8,dwell=1.2,phase=0)
-        if padkind=='blink':p.update(motion='Blink',period=6.6,on_duration=4.8,warning_duration=1.1,phase=0 if step==5 else .65)
-        route.append(p)
-    for position,xy in enumerate(pre+post,1):
-        before=position<=len(pre);step=position if before else position-len(pre)
-        height=(1.5,3.5)[step-1] if before else (20.5,22.5,24)[step-1]
-        x,z=rotate(*xy,quarter)
-        w=5 if kind=='shuttle' or (theme=='Reactor' and not before) else 4.5
-        # A genuinely narrower, shorter route; it is not a duplicate arrow on
-        # the same slabs. In timed sectors the alternate remains static.
-        p=dict(name=f'B{sector:02d}_{position:02d}',index=200+sector*10+position,x=x,z=z,top=base+height,width=w,depth=w,
-               yaw=-quarter*90,section=sector,completed_stage=sector-1,updraft=False,kind='shortcut',sector_type=kind,
-               branch='alternate',branch_phase='before_lift' if before else 'after_lift')
-        # The optional wall-walk sectors trade generous islands for long,
-        # narrow angled beams. Keeping their centres preserves route choice,
-        # while the different support face changes the actual skill required.
-        if kind in ('angle_beams','wall_ledge') and (theme!='Reactor' or before):
-            p.update(width=7.8,depth=2.8,yaw=-quarter*90+(25 if position%2 else -25),kind='balance_shortcut')
-        alts.append(p)
-    return route,alts
-
-
-def branch_chains(previous,main,alts):
-    pre=[p for p in alts if p['branch_phase']=='before_lift']
-    post=[p for p in alts if p['branch_phase']=='after_lift']
-    return [[previous]+pre+[main[2]], *([[main[3]]+post+[main[7]]] if post else [])]
-
-
-def course_routes(theme):
-    launch=dict(name='LaunchDeck',index=0,x=0,z=0,top=22,width=24,depth=18,yaw=0,section=0,completed_stage=0,updraft=False,kind='launch',branch='shared')
-    preferences={'Helix':(0,1,2,3,0,0,2,3),'Canopy':(1,2,3,0,1,2,3,0),'Reactor':(2,3,0,1,2,3,0,1)}[theme]
-    def choose(sector,route,alternates,branch_data):
-        if sector==9:
-            for cx,cz in ((0,-23),(-23,0),(0,23),(23,0)):
-                crown=dict(name='CrownDeck',index=65,x=cx,z=cz,top=232,width=24,depth=20,yaw=0,section=8,completed_stage=8,updraft=False,kind='crown',branch='shared')
-                if transitions_valid([route[-1],crown]) and clear_headroom(route[-8:]+alternates[-5:]+[crown]):
-                    return route+[crown],alternates,branch_data
-            return None
-        pref=preferences[sector-1]
-        for q in [pref]+[n for n in range(4) if n!=pref]:
-            main,alts=authored_sector(theme,sector,q)
-            chains=branch_chains(route[-1],main,alts)
-            if not transitions_valid([route[-1]]+main) or not all(transitions_valid(chain) for chain in chains):continue
-            recent=[p for p in route+alternates if p['top']>=main[0]['top']-32]
-            if not clear_headroom(recent+main+alts):continue
-            desc=dict(section=sector,title=SECTOR_NAMES[sector-1],type=SECTOR_TYPES[sector-1],quarter=q,
-                      main=[p['name'] for p in [route[-1]]+main],
-                      alternatives=[dict(label='Precision bypass' if n==0 else 'Outer shortcut',
-                                         chain=[p['name'] for p in chain],
-                                         bypasses=[p['name'] for p in (main[:2] if n==0 else main[4:7])]) for n,chain in enumerate(chains)])
-            result=choose(sector+1,route+main,alternates+alts,branch_data+[desc])
-            if result:return result
-        return None
-    result=choose(1,[launch],[],[])
-    assert result,f'No feasible authored arrangement for {theme}'
-    return result
-
-
-def course_route(theme):
-    return course_routes(theme)[0]
-
-
-def recovery_ledges(route,alternates):
-    results=[]
-    for section in range(1,9):
-        receiver=route[(section-1)*8+4]
-        options=[]
-        for axis in ('x','z'):
-            for side in (-1,1):
-                p=dict(name=f'Catch{section:02d}',index=100+section,x=receiver['x'],z=receiver['z'],top=receiver['top']-2,
-                       width=9,depth=8,yaw=0,section=section,completed_stage=section-1,updraft=False,kind='catch',rejoin=receiver['name'])
-                p[axis]+=side*((10+p['width' if axis=='x' else 'depth'])/2+4.5)
-                if clear_headroom(route+alternates+results+[p]) and transitions_valid([p,dict(receiver,updraft=False)]):options.append(p)
-        assert options,('No clear physical fall recovery',section)
-        results.append(min(options,key=lambda p:abs(p['x'])+abs(p['z'])))
-    return results
-
-
-def platform(parent,p,theme,*,catch=False):
-    t=THEMES[theme];model=item('Model',p['name'],parent)
-    x,z,y,w,d,yaw=p['x'],p['z'],p['top'],p['width'],p['depth'],p.get('yaw',0)
-    sector_tone=t['colors'][max(0,p['section']-1)]
-    tone=tuple(round(c*.32+s*.68) for c,s in zip(sector_tone,t['surface']))
-    if p['kind'] in ('launch','sector_rest','crown'):tone=t['surface']
-    if p.get('branch')=='alternate':tone=tuple(min(255,int(c*.78+42)) for c in tone)
-    if catch:tone=tuple(int(c*.65+255*.35) for c in tone)
-    walkable=part(model,'Walkable',(x,y-.625,z),(w,1.25,d),tone,collide=True,yaw=yaw)
-    value(walkable,'IntValue','CompletedStage',p['completed_stage'])
-    # A slim attached fascia carries the theme colour; no detached ornaments.
-    angle=math.radians(yaw);edge=d/2+.012
-    part(model,'EdgeTrim',(x+math.sin(angle)*edge,y-.4,z+math.cos(angle)*edge),
-         (max(.5,w-.6),.12,.035),sector_tone,yaw=yaw)
-    part(model,'Underside',(x,y-1.42,z),(max(.5,w-.35),.35,max(.5,d-.35)),t['base'],yaw=yaw)
-    if p.get('branch')=='alternate':
-        part(model,'RiskStripe',(x,y+.025,z),(min(1.2,w-1),.05,min(1.2,d-1)),(255,227,144),yaw=45-quarter_yaw(p))
-    if p['kind'] in ('updraft_launch','updraft_receiver'):
-        part(model,'UpdraftInset',(x,y+.035,z),(3,.07,3),t['accent'],yaw=45)
-        for side in (-1,1):beam(model,'UpChevron',(x+side*.7,y+.12,z+.55),(x,y+.12,z-.5),.12,t['base'],'smooth')
-    if p['kind'] in ('sector_rest','crown'):
-        sign(model,'SectorNumber',f'{p["section"]:02d}',(x,y-.52,z+d/2+.04),(3,.9,.06),bg=t['base'],fg=(239,243,241))
-        for side in (-1,1):part(model,'RestStripe',(x+side*(w/2-.35),y+.025,z),(.12,.05,d-1),t['accent'])
-    if p.get('motion'):
-        value(model,'StringValue','Motion',p['motion']);value(model,'NumberValue','Period',p['period']);value(model,'NumberValue','Phase',p['phase'])
-        if p['motion']=='Shuttle':
+"""Crystal Run: one authored forward race, serialized to the Dasher map contract."""
+import itertools,math
+from copy import deepcopy
+import geometry
+from geometry import *
+from maps import courses
+from themes import palette
+from physics import assert_jump,jump_limits,height_at,WALK_SPEED,DASH_SPEED,DASH_DURATION,GRAVITY
+
+COURSE_METADATA={}
+
+def put(node,typ,name,val):
+    old=node.find("Properties/*[@name='%s']"%name)
+    if old is not None:old.text=str(val).lower() if isinstance(val,bool) else str(val)
+    else:scalar(node,typ,name,val)
+
+def end_pose(p):
+    travel=p.get('travel',(0,0,0)) if p.get('motion')=='Shuttle' else (0,0,0)
+    return dict(p,x=p['x']+travel[0],top=p['top']+travel[1],z=p['z']+travel[2])
+
+def approach(a,b,inset=.6):
+    a=end_pose(a)
+    def closest(ac,ah,bc,bh):
+        al,ar=ac-ah+inset,ac+ah-inset;bl,br=bc-bh+inset,bc+bh-inset
+        if ar<bl:return ar,bl
+        if br<al:return al,br
+        middle=(max(al,bl)+min(ar,br))/2
+        return middle,middle
+    ax,bx=closest(a['x'],a['width']/2,b['x'],b['width']/2)
+    az,bz=closest(a['z'],a['depth']/2,b['z'],b['depth']/2)
+    return (ax,a['top'],az),(bx,b['top'],bz)
+
+def transition(a,b):
+    takeoff,landing=approach(a,b)
+    distance=math.hypot(landing[0]-takeoff[0],landing[2]-takeoff[2])
+    rise=landing[1]-takeoff[1];mode=b.get('mode','jump')
+    limits=assert_jump(rise,distance,mode,(a['name'],b['name']))
+    return dict(from_name=a['name'],to_name=b['name'],mode=mode,rise=rise,distance=distance,
+                takeoff=takeoff,landing=landing,from_moving_dock=a.get('motion')=='Shuttle',**limits)
+
+def slab(course,p,t):
+    model=item('Model',p['name'],course)
+    x,y,z,w,d=p['x'],p['top'],p['z'],p['width'],p['depth']
+    base=t['surface']
+    if p.get('branch')=='side':base=t['side']
+    if p.get('motion')=='Blink':base=t['pulse']
+    if p.get('motion')=='Shuttle':base=t['moving']
+    if p['kind']=='landing':base=t['landing']
+    walk=part(model,'Walkable',(x,y-.75,z),(w,1.5,d),base,collide=True,material='concrete')
+    value(walk,'IntValue','CompletedStage',p['completed_stage'])
+    part(model,'StoneCore',(x,y-2.1,z),(w*.82,1.5,d*.85),t['base'],material='concrete')
+    for side in (-1,1):
+        part(model,'SideTrim',(x+side*(w/2-.2),y+.025,z),(.16,.05,d-.7),t['accent'])
+    if p['kind'] in ('launch','landing','finish'):
+        for side in (-1,1):
+            part(model,'LandingInset',(x+side*(w/2-1.2),y+.035,z),(1,.07,d-2),t['accent'])
+    if p.get('skill'):
+        # Ground arrows point along the race, without a hovering instruction wall.
+        for side in (-1,1):
+            beam(model,'SkillChevron',(x+side*1.8,y+.08,z+1.4),(x,y+.08,z-.4),.22,t['accent'])
+    motion=p.get('motion')
+    if motion:
+        value(model,'StringValue','Motion',motion)
+        value(model,'NumberValue','Period',p['period']);value(model,'NumberValue','Phase',p.get('phase',0))
+        if motion=='Shuttle':
             value(model,'Vector3Value','Travel',p['travel']);value(model,'NumberValue','Dwell',p['dwell'])
-            part(model,'RideInset',(x,y+.04,z),(w-1,.08,d-1),(94,221,249),yaw=yaw)
-            part(model,'RideCentre',(x,y+.09,z),(1.8,.04,1.8),(227,249,255),yaw=yaw)
         else:
             value(model,'NumberValue','OnDuration',p['on_duration']);value(model,'NumberValue','WarningDuration',p['warning_duration'])
-            part(model,'StateIndicator',(x,y+.045,z),(w-.6,.09,.35),(248,226,119),yaw=yaw,material='neon')
+            part(model,'StateIndicator',(x,y+.06,z),(w-2,.12,.5),t['accent'],material='neon')
     return model
 
+def crystal(parent,name,pos,rgb,scale=1,yaw=0):
+    x,y,z=pos
+    part(parent,name+'Rock',(x,y-.7,z),(5*scale,2*scale,5*scale),(54,69,80),material='concrete')
+    for i,(dx,dz,h,lean) in enumerate(((-1.2,.3,7,-12),(1,.5,5,14),(0,-.7,10,0))):
+        node=part(parent,name+'Shard'+str(i),(x+dx*scale,y+h*scale/2,z+dz*scale),
+                  (1.8*scale,h*scale,2.1*scale),rgb,material='glass',yaw=yaw+i*37,roll=lean,cls='WedgePart')
+        if i==2:light(node,'CrystalGlow',rgb,.7,19*scale)
 
-def quarter_yaw(p):return p.get('yaw',0)
-
-
-def circle_ring(parent,name,center,radius,width,color,*,segments=24,material='smooth',start=0,end=math.tau):
-    x,y,z=center
-    for n in range(segments):
-        a=start+(end-start)*n/segments;b=start+(end-start)*(n+1)/segments
-        beam(parent,name,(x+math.cos(a)*radius,y,z+math.sin(a)*radius),(x+math.cos(b)*radius,y,z+math.sin(b)*radius),width,color,material)
-
-
-def add_obstacles(props,hazards,route,alternates,theme):
-    t=THEMES[theme];records=[]
-    # Real danger beside two thin beams, never fake red decorative collision.
-    for index in (10,38):
-        p=route[index]
-        angle=math.radians(p.get('yaw',0));c,s=math.cos(angle),math.sin(angle)
-        for side in (-1,1):
-            off=(0,side*(p['depth']/2+.3));size=(p['width'],.45,.25)
-            pos=(p['x']+c*off[0]+s*off[1],p['top']+.7,p['z']-s*off[0]+c*off[1])
-            part(hazards,f'Edge{index}_{side}',pos,size,(250,106,97),material='neon',touch=True,yaw=p.get('yaw',0))
-            records.append(dict(name=f'Edge{index}_{side}',kind='kill_edge',platform=p['name'],position=pos,size=size))
-    # Optional shortcuts feature sweeping arms: take the outer static chain or
-    # time a jump through the inner half. Main chains remain unambiguous.
-    for section in (2,7):
-        p=next(p for p in alternates if p['section']==section and p['branch_phase']=='before_lift')
-        # Sweep only the outside half; a 2-stud safe centre lane is retained.
-        options=[]
-        for a in range(16):
-            angle=a*math.tau/16;x,z=p['x']+9*math.cos(angle),p['z']+9*math.sin(angle)
-            distance=min((rectangle_gap(dict(x=x,z=z,width=1,depth=1,yaw=0),q) for q in route if abs(q['top']-p['top'])<7),default=50)
-            options.append((distance,x,z))
-        distance,x,z=max(options)
-        center=(x,p['top']+1.1,z)
-        spinner=item('Model',f'Spinner{section:02d}',hazards)
-        value(spinner,'StringValue','Motion','Spinner');value(spinner,'NumberValue','AngularSpeed',.8);value(spinner,'NumberValue','Phase',section*.4)
-        part(spinner,'Center',center,(.3,.3,.3),t['base'],transparency=1)
-        part(spinner,'Bar',center,(16,.5,.6),(255,137,89),touch=True,material='neon')
-        part(props,'SpinnerPivot',(x,p['top']-.1,z),(1.2,1.2,1.2),t['base'],shape=0)
-        records.append(dict(name=f'Spinner{section:02d}',kind='spinner',center=center,size=(16,.5,.6),angular_speed=.8,section=section,main_clearance=distance))
-    return records
-
-
-def architecture(parent,route,theme):
-    """Keep the play space free of detached walls, lights, foliage and pools.
-
-    Theme identity lives on the actual platform models. Functional Updraft
-    guides, shuttle rails, spawn marks and the finish arch are built separately.
-    """
-    return
-
-
-def build_course(theme):
-    root=item('Model',theme);t=THEMES[theme]
-    course=item('Folder','Course',root);catches=item('Folder','CatchLedges',root)
-    props=item('Folder','Architecture',root);gates=item('Folder','Gates',root);hazards=item('Folder','Hazards',root)
-    route,alternates,branches=course_routes(theme);recovery=recovery_ledges(route,alternates)
-    for p in route+alternates:
-        platform(course,p,theme)
-        if p['kind']=='sector_rest':
-            gate=part(gates,f'Gate{p["section"]:02d}',(p['x'],p['top']+2,p['z']),(14,6,14),t['accent'],transparency=1,touch=True)
-            value(gate,'StringValue','Landing',p['name'])
-        if p.get('motion')=='Shuttle':
-            tx,ty,tz=p['travel'];a=(p['x'],p['top']-2.5,p['z']);b=(a[0]+tx,a[1]+ty,a[2]+tz)
-            beam(props,'ShuttleRail',a,b,.2,t['base'],'metal')
-            for point in (a,b):part(props,'DockStop',point,(1.4,.8,1.4),t['accent'])
-        if p['kind']=='updraft_launch':
-            receiver=route[p['index']+1]
-            dx,dz=receiver['x']-p['x'],receiver['z']-p['z'];length=math.hypot(dx,dz)
-            x,z=p['x']-dz/length*7,p['z']+dx/length*7
-            for n in range(3):
-                yy=p['top']+3+n*3
-                for wing in (-1,1):beam(props,'LiftGuide',(x+wing*.65,yy-.6,z),(x,yy,z),.15,t['accent'],'neon')
-    for p in recovery:platform(catches,p,theme,catch=True)
-    obstacles=add_obstacles(props,hazards,route,alternates,theme)
-    first=route[1];yaw=math.degrees(math.atan2(-first['x'],-first['z']))
-    crown=route[-1]
-    radial=math.hypot(crown['x'],crown['z']);ux,uz=crown['x']/radial,crown['z']/radial
-    finish_y=crown['top']+.2
-    fx,fz=crown['x']+ux*5.5,crown['z']+uz*5.5
-    finish=(fx,finish_y+3.5,fz);finish_yaw=math.degrees(math.atan2(-ux,-uz))
-    part(root,'Start',(0,26,0),(4,1,4),t['accent'],transparency=1,yaw=yaw)
-    for i,(x,z) in enumerate(( (x,z) for z in (-4,4) for x in (-8,-4,0,4,8)),1):
-        part(root,f'Start{i:02d}',(x,26,z),(1,1,1),t['accent'],transparency=1,yaw=yaw)
-        part(props,'StartMark',(x,22.025,z),(.8,.05,.8),t['base'],yaw=45)
-    part(root,'FinishPad',(fx,finish_y-.1,fz),(12,.2,5),t['accent'],collide=True,yaw=finish_yaw)
-    part(root,'Finish',finish,(11,7,4),t['accent'],transparency=1,touch=True,yaw=finish_yaw)
-    part(root,'Bounds',(0,131,0),(152,286,152),t['accent'],transparency=1)
-    part(hazards,'KillFloor',(0,-12,0),(152,2,152),(167,193,207),transparency=1,touch=True)
-    architecture(props,route,theme)
-    # The goal is beyond the landing apron. The checker pad, arch, and exact
-    # server sensor agree; touching the final approach platform cannot win.
-    px,pz=-uz,ux
+def arch(parent,name,z,width,bottom,height,t):
     for side in (-1,1):
-        part(props,'FinishPost',(fx+px*side*6.6,finish_y+5,fz+pz*side*6.6),(.7,10,.7),t['base'])
-    part(props,'FinishLintel',(fx,finish_y+10,fz),(14,.7,.8),t['accent'],yaw=finish_yaw)
-    sign(props,'FinishWord','FINISH',(fx-ux*.5,finish_y+10,fz-uz*.5),(11,1.8,.12),
-         bg=t['base'],fg=t['surface'],title=True,yaw=finish_yaw)
-    for xx in range(-3,3):
-        for zz in range(2):
-            cross,forward=xx*2+1,zz*2-1
-            part(props,'FinishCheck',(fx+px*cross+ux*forward,finish_y+.025,fz+pz*cross+uz*forward),
-                 (1.96,.05,1.96),t['base'] if (xx+zz)%2 else t['surface'],yaw=finish_yaw)
-    by_name={p['name']:p for p in route+alternates}
-    edges=[transition_metrics(a,b) for a,b in zip(route,route[1:])]
-    all_surfaces=route+alternates+recovery
-    for edge,a,b in zip(edges,route,route[1:]):edge.update(approach_points(a,b,obstacles=all_surfaces))
-    for section in branches:
-        for alternative in section['alternatives']:
-            chain=[by_name[name] for name in alternative['chain']]
-            alternative['transitions']=[dict(transition_metrics(a,b),**approach_points(a,b,obstacles=all_surfaces)) for a,b in zip(chain,chain[1:])]
-    COURSE_METADATA[theme]=dict(primary=route,route=route,alternates=alternates,branches=branches,catch_ledges=recovery,obstacles=obstacles,
-        gates=[dict(name=f'Gate{p["section"]:02d}',height=p['top']+2,center=(p['x'],p['top']+2,p['z']),size=(14,6,14),landing=p['name']) for p in route if p['kind']=='sector_rest'],
-        start=(0,26,0),finish=finish,finish_surface=finish_y,finish_walk_target=(fx,finish_y,fz),
-        finish_size=(11,7,4),finish_pad_size=(12,.2,5),finish_yaw=finish_yaw,course_height_studs=210,
-        required_updrafts=[p['name'] for p in route if p['updraft']],
-        movers=[p for p in route if p.get('motion')=='Shuttle'],timed_platforms=[p for p in route if p.get('motion')=='Blink'],
-        transitions=edges,bounds=dict(center=(0,131,0),size=(152,286,152)),
-        difficulty=dict(normal_gap_min=round(min(p['gap'] for p in edges if not p['updraft']),3),normal_gap_max=round(max(p['gap'] for p in edges if not p['updraft']),3),
-                        mandatory_lift_rise=14,alternate_routes=sum(len(b['alternatives']) for b in branches),physics=dict(gravity=GRAVITY,walk_speed=WALK_SPEED,jump_speed=JUMP_SPEED,updraft_speed=UPDRAFT_SPEED)),
-        description='Eight open-air tower sectors with clear jump gaps, angled beam bypasses, 14-stud Updraft climbs, moving shuttles, timed steps, recoverable falls, and a physical summit finish pad.')
-    return root
+        part(parent,name+'Pillar',(side*width/2,bottom+height*.45,z),(5,height*.9,7),t['base'],material='concrete',roll=side*7)
+        part(parent,name+'Shoulder',(side*width*.27,bottom+height*.84,z),(width*.55,6,7),t['base'],material='concrete',roll=side*-17)
+    part(parent,name+'Keystone',(0,bottom+height,z),(8,7,8),t['surface'],material='concrete')
 
+def build_course(data):
+    data=deepcopy(data);t=palette(data['theme']);root=item('Model',data['id'])
+    course=item('Folder','Course',root);props=item('Folder','Scenery',root)
+    gates=item('Folder','Gates',root);hazards=item('Folder','Hazards',root)
+    route=data['route'];surfaces=route+data['alternates'];by_name={p['name']:p for p in surfaces}
+    for index,p in enumerate(surfaces):p['index']=index;slab(course,p,t)
+    gate_records=[]
+    for sec in data['sections']:
+        p=by_name[sec['landing']]
+        gate=part(gates,'Gate%02d'%sec['section'],(p['x'],p['top']+3.5,p['z']),
+                  (p['width'],7,p['depth']),t['accent'],transparency=1)
+        value(gate,'IntValue','Stage',sec['section'])
+        value(gate,'StringValue','SectionName',sec['title'])
+        gate_records.append(dict(section=sec['section'],position=(p['x'],p['top']+3.5,p['z']),landing=p['name']))
+    start=route[0]
+    value(root,'StringValue','MapKind','Forward')
+    route_length=abs(route[-1]['z']-start['z'])
+    value(root,'NumberValue','RouteLength',route_length)
+    part(root,'Start',(0,start['top']+3.5,start['z']+2),(4,1,4),t['accent'],transparency=1)
+    for i,(x,z) in enumerate(((x,z) for z in (-4,4) for x in (-10,-5,0,5,10)),1):
+        part(root,'Start%02d'%i,(x,start['top']+3.5,start['z']+2+z),(1,1,1),t['accent'],transparency=1)
+    # The real finish stays fully on its deck, four studs past the arrival edge.
+    final=route[-1];fy=final['top']+.2;fz=final['z']+final['depth']/2-4
+    part(root,'FinishPad',(0,fy-.1,fz),(18,.2,5),t['accent'],collide=True)
+    part(root,'Finish',(0,fy+3.5,fz),(17,7,4),t['accent'],transparency=1,touch=True)
+    for x in (-10,10):part(props,'FinishPillar',(x,fy+5,fz),(.8,10,.8),t['surface'])
+    part(props,'FinishHeader',(0,fy+10,fz),(21,.8,.8),t['accent'])
+    sign(props,'FinishSign','FINISH',(0,fy+10,fz+.55),(15,2.2,.2),bg=t['base'],fg=t['surface'],title=True)
+    for x in range(-4,5):
+        for z in (-1,1):part(props,'FinishCheck',(x*2,fy+.025,fz+z),(1.95,.05,1.95),t['surface'] if (x+z)%2 else t['base'])
+    # One broad launch portal introduces the destination before the route forks.
+    arch(props,'MossGate',-315,44,22,26,t)
+    sign(props,'RaceTitle','CRYSTAL RUN',(0,53,-315),(24,3,.3),bg=t['base'],fg=t['accent'],title=True)
+    # Uneven natural silhouettes sit outside all walkable routes; they cannot be used as skips.
+    for i,z in enumerate(range(-335,math.floor(final['z']-final['depth']/2),-44)):
+        for side in (-1,1):
+            x=side*(51+(i%3)*6);h=23+(i*11+side)%27
+            part(props,'OuterRock',(x,10+h/2,z),(18+(i%2)*8,h,32),t['rock'],material='concrete',yaw=side*(9+(i%4)*7),roll=side*5)
+            if i%2==0:crystal(props,'OuterCrystal',(x-side*8,18,z+8),t['accent'],.7+(i%3)*.18,i*31)
+    # Real cave roof and walls, clear of both route and Double Jump envelope.
+    cave=item('Model','CrystalCave',props)
+    colliders=[]
+    for name,pos,size in [('CaveWestWall',(-38,40,-476),(8,54,110)),
+                          ('CaveEastWall',(49,40,-476),(8,54,110)),
+                          ('CaveRoof',(5.5,69,-476),(95,6,110))]:
+        part(cave,name,pos,size,t['rock'],collide=True,material='concrete')
+        colliders.append(dict(name=name,position=pos,size=size))
+    for z in (-424,-527):arch(cave,'CaveArch',z,74,24,40,t)
+    for i,z in enumerate((-441,-471,-502)):
+        crystal(cave,'CaveGlowL',(-25,34,z),t['accent'],.7,i*40)
+        crystal(cave,'CaveGlowR',(41,34,z-5),t['pulse'],.75,-i*30)
+    sign(props,'CaveChoice','FAST LIFT  /  SIDE STEPS',(0,51,-428),(25,2.2,.2),bg=t['base'],fg=t['surface'])
+    # Fork language is shown once; the bridge itself gives a full amber warning.
+    sign(props,'PulseChoice','PULSE BRIDGE  /  SOLID SIDE PATH',(2,48,-540),(31,2.2,.2),bg=t['base'],fg=t['surface'])
+    for p in route:
+        if p.get('motion')=='Blink':
+            for side in (-1,1):crystal(props,'PulseCrystal',(p['x']+side*11,22,p['z']),t['pulse'],.48)
+    # Distinct low river canyon beneath the moving-crystal section.
+    part(props,'CrystalStream',(-1,11,-697),(38,.5,97),t['moving'],material='neon',transparency=.25)
+    for x in (-24,24):beam(props,'StreamBank',(x,14,-657),(x,14,-738),3,t['rock'],'concrete')
+    moving=by_name['CrystalShuttle'];travel=moving['travel']
+    for f in (0,1):
+        x=moving['x']+travel[0]*f;z=moving['z']
+        # Sparse corner brackets indicate motion limits, never a fake solid floor.
+        y=moving['top']+travel[1]*f-3
+        for side in (-1,1):
+            for forward in (-1,1):
+                beam(props,'DockBracket',(x+side*(moving['width']/2+1),y,z+forward*(moving['depth']/2+1)),
+                     (x+side*(moving['width']/2-1),y,z+forward*(moving['depth']/2+1)),.12,t['moving'])
+    sign(props,'MovingHint','RIDE OR LEAP',(0,49,-656),(19,2,.2),bg=t['base'],fg=t['surface'])
+    arch(props,'SunArch',-757,62,20,31,t)
+    for z in (-776,-814,-855):
+        for side in (-1,1):
+            part(props,'SunColumn',(side*31,34,z),(4,23,5),t['surface'],material='concrete')
+            part(props,'SunCap',(side*31,46,z),(7,2,8),t['landing'])
+    # Visible edge rails create an avoidable precision lane at the final descent.
+    p=by_name['Sun03'];obstacles=[]
+    for side in (-1,1):
+        pos=(p['x']+side*(p['width']/2+.8),p['top']+.25,p['z']);size=(.55,.5,p['depth']-1)
+        part(hazards,'SunEdgeHazard',pos,size,t['danger'],material='neon',touch=True)
+        obstacles.append(dict(name='SunEdgeHazard',position=pos,size=size))
+    bounds_center=(5,42,-600);bounds_size=(132,110,680)
+    part(root,'Bounds',bounds_center,bounds_size,t['accent'],transparency=1)
+    part(hazards,'KillFloor',(5,6,-600),(132,2,680),t['danger'],transparency=1,touch=True)
+    # Mist below the route makes gaps readable without suggesting a walkable floor.
+    part(props,'DepthMist',(5,4,-600),(132,.2,680),t['moving'],transparency=.72,material='glass')
+    edges=[transition(a,b) for a,b in zip(route,route[1:])]
+    for branch in data['branches']:
+        chain=[by_name[n] for n in branch['chain']]
+        branch['transitions']=[transition(a,b) for a,b in zip(chain,chain[1:])]
+    data.update(primary=route,transitions=edges,gates=gate_records,colliders=colliders,obstacles=obstacles,
+        start=(0,start['top']+3.5,start['z']+2),finish=(0,fy+3.5,fz),finish_surface=fy,
+        finish_walk_target=(0,fy,fz),finish_size=(17,7,4),finish_pad_size=(18,.2,5),finish_yaw=0,
+        bounds=dict(center=bounds_center,size=bounds_size),course_length_studs=route_length,
+        route_length_studs=route_length,course_height_studs=4,
+        movers=[p for p in surfaces if p.get('motion')=='Shuttle'],
+        timed_platforms=[p for p in surfaces if p.get('motion')=='Blink'])
+    COURSE_METADATA[data['id']]=data
+    return root
 
 def build_lobby():
     from lobby05 import build_lobby as make_lobby
     return make_lobby()
 
-
 def build_world():
-    global _ids
-    _ids=itertools.count(1);COURSE_METADATA.clear();lobby=build_lobby();maps=item('Folder','Maps')
-    for theme in THEMES:maps.append(build_course(theme))
-    return lobby,maps
-
-
-def verify_geometry():
-    lobby,maps=build_world();counts={}
-    for theme,data in COURSE_METADATA.items():
-        route,alts=data['route'],data['alternates'];by_name={p['name']:p for p in route+alts}
-        assert len(route)==66 and len(data['required_updrafts'])==8
-        assert len(data['branches'])==8 and len(alts)==34
-        assert [g['landing'] for g in data['gates']]==[f'P{n:03d}' for n in range(8,65,8)]
-        assert transitions_valid(route),(theme,'primary reachability')
-        assert clear_headroom(route+alts+data['catch_ledges']),(theme,'headroom')
-        assert data['difficulty']['normal_gap_min']>=3.5,(theme,'trivial near-touching main gap')
-        assert len(data['movers'])==2 and len(data['timed_platforms'])==4
-        for branch in data['branches']:
-            assert branch['alternatives'],(theme,branch['section'],'no genuine choice')
-            for alternative in branch['alternatives']:
-                chain=[by_name[name] for name in alternative['chain']]
-                assert transitions_valid(chain),(theme,alternative)
-                assert any(name not in branch['main'] for name in alternative['chain'])
-                assert all(p['landing_margin']>=1.1 for p in alternative['transitions'])
-                assert all(p['distance']<p['range'] for p in alternative['transitions']), (theme,'alternate edge approach range')
-                assert all(p['corridor_checked'] for p in alternative['transitions']), (theme,'alternate jump corridor')
-        assert all(p['distance']<p['range'] for p in data['transitions']), (theme,'main edge approach range')
-        assert all(p['corridor_checked'] for p in data['transitions']), (theme,'main jump corridor')
-        assert all(p['rise']==14 for p in data['transitions'] if p['updraft'])
-        for obstacle in data['obstacles']:
-            if obstacle['kind']=='spinner':assert obstacle['main_clearance']>10,(theme,'spinner clips main route')
-        for p in data['movers']:
-            previous,target=route[p['index']-1],route[p['index']+1]
-            assert rectangle_gap(previous,p)<=8.6 and rectangle_gap(motion_positions(p)[-1],target)<=8.6
-            assert rectangle_gap(p,target)>18,'A real ride must be needed before the main-route exit'
-            assert math.sqrt(sum(x*x for x in p['travel']))==18
-        for p in data['catch_ledges']:
-            receiver=next(q for q in route if q['name']==p['rejoin'])
-            assert 4<=rectangle_gap(p,receiver)<=5 and p['top']==receiver['top']-2
-        for p in route+alts+data['catch_ledges']:
-            for x,z in corners(p):assert abs(x)<75 and abs(z)<75,(theme,p['name'],x,z)
-            assert 0<=p['completed_stage']<=8
-        model=next(m for m in maps.findall('Item') if m.find("Properties/string[@name='Name']").text==theme)
-        counts[theme]=sum(1 for n in model.iter('Item') if n.attrib['class']=='Part')
-        assert counts[theme]<1300
-        assert not any(n.attrib['class'] in ('Script','LocalScript','ModuleScript') for n in model.iter('Item'))
-    refs=[n.attrib['referent'] for root in (lobby,maps) for n in root.iter('Item')]
-    assert len(refs)==len(set(refs))
-    return counts,sum(1 for n in lobby.iter('Item') if n.attrib['class'] in ('Part','SpawnLocation'))
-
-
-if __name__=='__main__':
-    import json,sys
-    # lobby05 lazily imports these helpers. A direct script run must still share
-    # the same referent counter as that import, rather than loading world twice.
-    sys.modules['world']=sys.modules[__name__]
-    counts,lobby_count=verify_geometry()
-    print(json.dumps(dict(parts=counts,lobby_parts=lobby_count,courses={name:dict(route_count=len(m['route']),alternate_platforms=len(m['alternates']),height=m['course_height_studs'],difficulty=m['difficulty']) for name,m in COURSE_METADATA.items()}),indent=2))
+    geometry._ids=itertools.count(1);COURSE_METADATA.clear()
+    lobby=build_lobby();folder=item('Folder','Maps')
+    for data in courses():folder.append(build_course(data))
+    return lobby,folder

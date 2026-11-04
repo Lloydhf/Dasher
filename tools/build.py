@@ -63,7 +63,7 @@ def build(output=None, qa=False):
     lobby,maps=build_world()
     ws.append(lobby)
     cam=item('Camera','Camera')
-    camera_look_at(cam,(66,115,225),(0,73,153))
+    camera_look_at(cam,(112,150,286),(0,72,158))
     prop(cam,'float','FieldOfView',70)
     ws.append(cam)
     prop(ws,'Ref','CurrentCamera',cam.attrib['referent'])

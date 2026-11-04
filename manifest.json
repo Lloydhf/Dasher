@@ -1,0 +1,193 @@
+{
+  "version": "0.11.2-rush",
+  "place_sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+  "files": {
+    ".gitattributes": {
+      "sha256": "ac141e4e666d156a7a8bca291de0a4fb0f4035ad40ed6bab7de616c14ec0920a",
+      "bytes": 144
+    },
+    ".gitignore": {
+      "sha256": "8a6ce46639b7c442a501359f908a06f4a45ca9b0dfa7e932a094f98d4584ef37",
+      "bytes": 107
+    },
+    "assets/branding/dasher-icon-v1.png": {
+      "sha256": "7266454949d2ed5f73f0b0641ec4e998249f6ce4e69c33648a4aa33d4dca58d7",
+      "bytes": 1779740
+    },
+    "assets/branding/dasher-thumbnail-v1.png": {
+      "sha256": "40956181ff3d8a73ecb3c4611b7c9961922502e741a9e070572aa1caf74eb00a",
+      "bytes": 1885986
+    },
+    "assets/branding/generation-prompts.json": {
+      "sha256": "b238cf2aa66961b58217d7f67ed37d9ae58a248707533210b9ce38e9202ad30a",
+      "bytes": 5189
+    },
+    "assets/branding/README.md": {
+      "sha256": "bd2589b886eefcb8036281d8e13196f91a7d7bbbff7fb676741dbb2535bb2a7d",
+      "bytes": 557
+    },
+    "assets/screenshots/crystal-run.png": {
+      "sha256": "a97594a835fa07fd777f2cfb2eee23201e264ac203b07d2955900fa2bf35a17a",
+      "bytes": 733996
+    },
+    "assets/screenshots/provenance.json": {
+      "sha256": "32858564ac90e607181a6f91d873f33c2baa6b93639cd18194060815071a557a",
+      "bytes": 1045
+    },
+    "assets/screenshots/README.md": {
+      "sha256": "20773a1ecce6a4e4f28511d6d04c2435a200ddca1fb6991282b2c808899d4aa2",
+      "bytes": 565
+    },
+    "assets/screenshots/welcome.png": {
+      "sha256": "09b7d16233e43259d0207cd13cc8d05f7a798985efcec1bd438662b3a0428ffa",
+      "bytes": 237587
+    },
+    "BASLA.md": {
+      "sha256": "b4eee3e1efa025d045d146e6d290d78f16865fb0d85584a1717090e79b49d755",
+      "bytes": 5336
+    },
+    "Dasher.rbxlx": {
+      "sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+      "bytes": 1682622
+    },
+    "docs/DESIGN.md": {
+      "sha256": "1cabc0a52eeb36d591d8506fc54688e08f3abdc2da90eac5592bac7c27a8cb10",
+      "bytes": 1571
+    },
+    "docs/map-metrics.json": {
+      "sha256": "cc342d7c5169ee7e0db240237bcf86c800147f4006d0113b8e161c09ce47768c",
+      "bytes": 62744
+    },
+    "docs/map-validation.json": {
+      "sha256": "f57a24d7b4b11196b5cd50f575f9ff6bb5aafa68376fc70abe22231144e969c8",
+      "bytes": 13688
+    },
+    "docs/native-validation.json": {
+      "sha256": "dfcfd93ec0649191da0e77efc18585fddf158e8ceb6b4e52e6e7adf9e349d882",
+      "bytes": 23386
+    },
+    "docs/package-validation.json": {
+      "sha256": "c79fd34633434b8cbcbbd8f264dffca34496aca0bb83663c1ddd2515603b7086",
+      "bytes": 4969
+    },
+    "docs/PORTFOLIO.md": {
+      "sha256": "7cde464b956d01f09193d3fafd26258461980911ea5c53bf7b01944710535de5",
+      "bytes": 4096
+    },
+    "docs/PUBLICATION-VERIFICATION.json": {
+      "sha256": "27f4ee249d8b6181f6db63c9b87db93d9ada36bffc0d4f52555839e89d4a3746",
+      "bytes": 3057
+    },
+    "docs/server-rules-results.json": {
+      "sha256": "d647f0e4e410a913b69c31eb7cacbdadb245c9d4a6591b3a4ca34e406d005a11",
+      "bytes": 5588
+    },
+    "docs/TESTING.md": {
+      "sha256": "82b2c513941ecbadf4dd69c9d33a1ab9b689d80110023dfdcd159e8dd859bf9f",
+      "bytes": 3006
+    },
+    "README.md": {
+      "sha256": "6ad35788776f634b1005df715c5373a3e0408950ffc98733beb76b0c94e9987f",
+      "bytes": 5173
+    },
+    "src/client/DasherClient.client.luau": {
+      "sha256": "49daca279b5573524807f6e73a93b7a115926b432319f79c61227ca8ae36277c",
+      "bytes": 157658
+    },
+    "src/server/CourseMotion.luau": {
+      "sha256": "e30bc5e8b1615399ca009d33995c25a3bdaf68c63ed18f69ce055dfe344b2ff3",
+      "bytes": 6739
+    },
+    "src/server/DasherServer.server.luau": {
+      "sha256": "f430793c6a44fad63f55484feed02748b75a690a24792f08499a4aa1b88d3a7a",
+      "bytes": 46785
+    },
+    "src/server/ProfileStore.luau": {
+      "sha256": "3529abc2bb80431aa1315c87263fd9ba5ceec217a956674bad0b2aa3ac22826c",
+      "bytes": 22420
+    },
+    "src/server/RoundRules.luau": {
+      "sha256": "ea35d8ff486442a7ef49c09d9207009b8b9f7e3fe5d96d23519c6bb0780f9419",
+      "bytes": 2132
+    },
+    "src/server/TowerRules.luau": {
+      "sha256": "25db7418cc6364cb36493cf52435a5a27a4ff1afb2522325b3b508b1d3bf435a",
+      "bytes": 1990
+    },
+    "src/server/WeeklyLeaderboard.luau": {
+      "sha256": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
+      "bytes": 4124
+    },
+    "src/shared/Config.luau": {
+      "sha256": "9dfedfecabfcc0f2a43820aaa26accfee6395a0c64567b5bdb08f5dfe705ce11",
+      "bytes": 5199
+    },
+    "src/shared/ResetHold.luau": {
+      "sha256": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
+      "bytes": 1268
+    },
+    "src/shared/RoundClock.luau": {
+      "sha256": "a27ea90c4fb03282b621b3c289e1d1f0a9cc2936b85056b33abe02c3034319e3",
+      "bytes": 2368
+    },
+    "src/shared/SkillRules.luau": {
+      "sha256": "f50f20c740f8f9e2dfc01a06e69c2529b03ea140ee083afef7b6e197b4773f1e",
+      "bytes": 3077
+    },
+    "tests/README.md": {
+      "sha256": "4e094da0527dbb913263be12e94a08385dbc6cffa71ffd83252c379813fbb9ef",
+      "bytes": 1001
+    },
+    "tests/server_rules_tests.py": {
+      "sha256": "f09c72ad5131c615a9274f60d6db3dabb6988e8cb88252d09e975e6a5c569dfd",
+      "bytes": 16571
+    },
+    "tools/build.py": {
+      "sha256": "59297de1f26d0ad771cba030a9802793d3a6ec864ffdc79f55b2308877d4c436",
+      "bytes": 6583
+    },
+    "tools/build_release.py": {
+      "sha256": "a8413136b888ecf41bb9fb33421491648d0d4dfb2a2097fbef1b636c5f70c7ac",
+      "bytes": 340
+    },
+    "tools/geometry.py": {
+      "sha256": "88303ec4522d29b4e486ae8764b06a8f8e4d08d2d791053d536bbf2e1c93d723",
+      "bytes": 8097
+    },
+    "tools/lobby05.py": {
+      "sha256": "10fbb948795f07b8d086ad25f6bf42b51b0f53fff85fb6699b417c22b41ee7b5",
+      "bytes": 18867
+    },
+    "tools/maps/__init__.py": {
+      "sha256": "ce23aaf004e4e56156dba42eda6fe24263f783a72c816e8e0a923137680b0429",
+      "bytes": 178
+    },
+    "tools/maps/crystal_run.py": {
+      "sha256": "a557bb9e5e8542afbdbbaacd757373fb879d9cfe32a91cc1735443baf50d978b",
+      "bytes": 4511
+    },
+    "tools/physics.py": {
+      "sha256": "e37d4eb6f7dafb9915a4a938adaf7351b134ac5e581f6a4a3399af83919b5db6",
+      "bytes": 2068
+    },
+    "tools/themes.py": {
+      "sha256": "bb1935f7efdddcb8d21aad596637f1609d478d188f613008801e6db44428e28b",
+      "bytes": 867
+    },
+    "tools/validate_maps.py": {
+      "sha256": "1bd3f9b39cd23f5b72ff2841b7da8219c71df3da836a6114f05299f27b8b61fe",
+      "bytes": 7611
+    },
+    "tools/validate_package.py": {
+      "sha256": "0e7a86f75ac7c7bf36bd6e36afd95fc606217eefea9fa9d42164dcbc555b4802",
+      "bytes": 12253
+    },
+    "tools/world.py": {
+      "sha256": "f98515e3fcc6fe4bfe59d751a5fa92916fc3a5f83c775a416dffc2cc60bdf99a",
+      "bytes": 11311
+    }
+  },
+  "source_and_delivery_byte_identical": true,
+  "published": false,
+  "note": "GitHub packaging includes current docs/tests/screenshots; no Roblox deployment is performed."
+}

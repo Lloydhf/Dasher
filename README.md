@@ -1,50 +1,55 @@
-# Dasher — Ascent 0.7
+# DASHER — Rush 0.11.2
 
-A competitive Roblox tower obby built around route choice, recoverable falls and one limited **Updraft**. Climb Helix, Canopy and Reactor, vote for the next tower and spend earned coins on cosmetic effects.
+A Roblox parkour racing prototype built around **Dash + Double Jump** and short, forward-moving courses. The current pilot, **Crystal Run**, combines precision blocks, a crystal cave, disappearing platforms, a moving platform and alternative routes across five sections.
 
-**Concept, game design and creative direction: Kuzey (Lloydhf).** Implementation, testing, build tooling and documentation include OpenAI Codex assistance. [Design case study](docs/PORTFOLIO.md) · [Turkish play guide](BASLA.md) · [Verification](docs/TESTING.md)
+**Concept, game design and creative direction: Kuzey (Lloydhf).** Implementation, testing, build tooling and documentation include OpenAI Codex assistance. [Design case study](docs/PORTFOLIO.md) · [Türkçe rehber](BASLA.md) · [Verification](docs/TESTING.md)
 
-![DASHER promotional artwork showing an Updraft leap](assets/branding/dasher-thumbnail-v1.png)
+![Actual Crystal Run gameplay with Dash and Double Jump controls](assets/screenshots/crystal-run.png)
 
-*AI-generated promotional illustration, created on 7 October 2026; not a gameplay screenshot. [Artwork files and provenance](assets/branding/README.md).*
+*Actual local Roblox Studio gameplay, captured on 4 November 2026. [Welcome screen](assets/screenshots/welcome.png) · [Capture provenance](assets/screenshots/README.md).*
 
-## Open the game
+## Try the current build
 
-Download and extract **[Dasher-Studio.zip](Dasher-Studio.zip)**, open **Dasher.rbxlx** in Roblox Studio and press **F5**. If double-clicking the file does not work, use **File → Open from File** in Studio. No external Studio plugin, API key or paid asset is required.
+Download and extract **[Dasher-Studio.zip](Dasher-Studio.zip)**. Open **Dasher.rbxlx** in Roblox Studio, press **Play**, then select **PLAY** on the game's welcome screen. No external Studio plugin, API key or paid asset is required.
 
-The source and editable geometry are included. Rebuild with `python tools/build.py`. The current **0.7 local release was completed on 8 October 2026**; this GitHub update does not publish a Roblox experience. The live deployment has not been verified to match this version.
+This is a **local development/playtest release**, with a roster for up to ten racers. Current live Roblox availability has not been verified. Opening the file or updating this repository does not publish the experience.
 
-## What changed in 0.7
+## Current design
 
-- **Open-air towers:** enclosing walls and detached decorations were removed; matte surfaces, attached edge accents and different palettes keep the route readable.
-- **Reliable movement:** automatic speed/flight corrections that pulled legitimate players backward were removed. Hazards, falls into the void and manual resets retain their normal behavior.
-- **Hold to restart:** hold **R**, controller **Y** or the reset button for **1.1 seconds**. Early release, menus/chat or lost focus cancel the hold; the HUD displays progress.
-- **Precise finishes:** stand on the marked summit pad to finish. Passing its approach or moving below it does not complete the race.
-- **Camera and countdown:** route-facing intros return control before the final 3–2–1; shared server deadlines keep the start signal aligned with movement release.
-- **Social lobby:** four vendors offer branching conversations and services; animated menus keep the racing HUD compact.
+- **One Crystal Run pilot:** 33 main-route jumps and 14 alternative-route jumps. The main route can be finished with base abilities, without buying upgrades.
+- **Dash:** Q, in the movement direction or the camera's horizontal direction when stationary. Base cooldown is **3 seconds**.
+- **Double Jump:** release Space and press again while airborne. It permits one extra jump per airborne sequence and requires both a landing and **4 seconds** since its previous approved use. Falling or resetting does not skip that cooldown.
+- **Short rounds:** a 90-second configured race limit, 3-second start countdown and five sequential sections. Falling returns the player to the start; section progress is not a respawn checkpoint.
+- **Small HUD:** compact square ability controls; the rank badge and progress bar were removed. The finish card hides helper buttons, ability controls and duplicate reward notifications while visible.
+- **Social lobby:** welcome screen, vendor conversations, cosmetic shop, inventory, quests, XP/levels, spectating and rankings remain. Robux purchases are disabled.
 
-## Play loop and progression
+Hold **R** for **1.1 seconds** to restart, use **Tab/H** for the menu and **E** near an NPC to talk. Controller and touch mappings are documented in the [Turkish guide](BASLA.md); physical-device testing remains outstanding.
 
-Vote during an **18-second intermission**, prepare during an **8-second countdown**, then race for up to **7 minutes**. The first finish caps the remaining time at **90 seconds**. Results last **10 seconds** before the next vote. The roster supports ten entrants; the published experience's server capacity also needs to be configured to ten.
+## Earned progression
 
-**Q** activates Updraft with a **3.25-second cooldown** and a required landing before reuse. The three towers each have eight sectors, 64 main-route platforms and alternate routes. Lower ledges can catch a fall; they are physical recovery opportunities, not saved checkpoints. Avatars cannot attack or push one another.
+The Skills shop has three upgrades per ability, costing **75 / 150 / 250 coins**. Purchases take effect in the next race, so the current run's stats do not change mid-race.
 
-Each new sector pays **3 coins and 25 XP**, once per round. A finish adds **14 coins**, podium bonuses **6 / 3 / 1** and finish XP. Restarting cannot repeat a paid reward. Ten cosmetic particle effects change appearance without improving movement. Daily and weekly objectives remain; Robux purchases are disabled.
+| Stat | Base | Level 1 | Level 2 | Level 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Dash cooldown | 3.0 s | 2.9 s | 2.8 s | 2.7 s |
+| Double Jump upward velocity | 52 | 53 | 54 | 55 |
 
-Balances, cosmetics and XP retain the existing profile format. CourseVersion **6** separates records for the changed routes. Studio uses temporary profiles; updating the same published experience is necessary to retain its player data.
+The Double Jump cooldown stays at four seconds. These earned upgrades affect movement; cosmetics remain visual. Personal records are separated by ability-level combination, and changed course geometry archives older records while retaining coins, cosmetics and upgrade levels.
 
-## Inspect the project
+## Inspect or rebuild
 
 | Area | Files |
 | --- | --- |
-| Client input, HUD, conversations and camera | [Client notes](docs/CLIENT.md), `src/client/` |
-| Race lifecycle, rewards and moving surfaces | [Server notes](docs/SERVER.md), `src/server/` |
-| Balance, shared clock and reset-hold state | `src/shared/Config.luau`, `RoundClock.luau`, `ResetHold.luau` |
-| Editable maps, lobby and Python builder | [Map design](docs/MAP-DESIGN.md), `tools/` |
-| Reproducible checks | [Test instructions](tests/README.md) |
+| HUD, input, menus, NPC dialogue and camera | `src/client/DasherClient.client.luau` |
+| Race lifecycle, saving, rewards and moving terrain | `src/server/` |
+| Ability rules, tuning, phase clock and reset hold | `src/shared/` |
+| Editable geometry and single-course layout | `tools/world.py`, `tools/maps/crystal_run.py` |
+| Build and repeatable checks | [Test instructions](tests/README.md) |
 
-The 8 October GitHub refresh rebuilt the production place byte-for-byte, checked all **10 embedded scripts**, and passed **560 deterministic checks/replays**, **6 geometry tests** covering 339 route corridors, and the camera geometry audit. Archived native evidence was revalidated against this same source and geometry: all **192 main platforms** were traversed, with no unexpected resets or detected game-script runtime errors. The separate hold-UI session passed early-release, menu-cancel and one-reset-per-hold checks. [Dated evidence and limits](docs/TESTING.md).
+Run `python tools/build_release.py` to validate map geometry and rebuild **Dasher.rbxlx** from this repository. The **4 November 2026** GitHub refresh reproduced the shipped place byte-for-byte, matched and compiled all **11 Luau sources**, and passed **108 rule/profile, 133 map/physics and 73 package checks**.
 
-Real ten-client load, physical mobile/controller hardware, live persistence and human difficulty/retention testing remain outstanding. The separate [onboarding research proposal](https://github.com/Lloydhf/game-design-research) has not been run as an experiment in this build.
+The retained **1 November** Studio report records a **53.02-second** base-ability route, **81 checks** and no unexpected resets, plus desktop and simulated-phone UI checks. This refresh verified the retained fixture's source and geometry; its original raw log is no longer available locally for reparsing. No new Studio session was run. [Evidence and limits](docs/TESTING.md).
 
-Earlier [Ascent 0.5 documentation](docs/history-v0.5/INDEX.md) and [Next 0.2 documentation](docs/history-v0.2/INDEX.md) remain available. Geometry and UI were constructed for this project; Roblox built-in resources remain subject to Roblox terms. This repository does not currently grant an open-source license.
+Real ten-player sessions, human difficulty/retention testing, physical phone/controller input, live saving and complete native traversal of the alternative routes remain to be tested. The separate [onboarding research proposal](https://github.com/Lloydhf/game-design-research) has not been implemented as an A/B experiment here.
+
+The earlier tower game is preserved in [Ascent 0.7 history](docs/history-v0.7/INDEX.md). [October promotional artwork](assets/branding/README.md) depicts that older Updraft concept, not the current Rush build. Roblox built-in resources remain subject to Roblox terms; this repository does not currently grant an open-source license.

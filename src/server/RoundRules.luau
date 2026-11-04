@@ -47,8 +47,11 @@ function RoundRules.Resolve(options, votes, random)
 	return #tied > 0 and tied[random:NextInteger(1, #tied)] or nil
 end
 
-function RoundRules.SelectEntrants(players, lastPlayed, capacity)
-	local ordered = table.clone(players)
+function RoundRules.SelectEntrants(players, lastPlayed, capacity, eligible)
+	local ordered = {}
+	for _, player in players do
+		if eligible == nil or eligible(player) then table.insert(ordered, player) end
+	end
 	table.sort(ordered, function(a, b)
 		local lastA, lastB = lastPlayed[a.UserId] or -1, lastPlayed[b.UserId] or -1
 		return lastA < lastB or (lastA == lastB and a.UserId < b.UserId)
