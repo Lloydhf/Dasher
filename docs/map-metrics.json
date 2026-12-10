@@ -2558,24 +2558,24 @@
     ],
     "finish": [
       0,
-      37.7,
-      -850.0
+      37.5,
+      -846.0
     ],
-    "finish_surface": 34.2,
+    "finish_surface": 34,
     "finish_walk_target": [
       0,
-      34.2,
-      -850.0
+      34,
+      -848.0
     ],
     "finish_size": [
-      17,
+      26,
       7,
-      4
+      0.05
     ],
     "finish_pad_size": [
-      18,
-      0.2,
-      5
+      26,
+      0.04,
+      4
     ],
     "finish_yaw": 0,
     "bounds": {

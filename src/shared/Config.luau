@@ -1,6 +1,6 @@
 -- Shared presentation and tuning. Rewards and eligibility are enforced on the server.
 local Config = {}
-Config.Version = "0.11.2-rush"
+Config.Version = "0.11.4-rush"
 Config.CourseVersion = 11 -- New routes archive previous times; coins and unlocks survive.
 Config.WalkSpeed = 20
 Config.JumpPower = 52
@@ -14,6 +14,7 @@ Config.RoundDuration = 90
 Config.FirstFinishGrace = 30
 Config.MaxRacers = 10
 Config.Intermission = 10
+Config.SingleMapIntermission = 5
 Config.Countdown = 3
 Config.ResultsDuration = 5
 Config.SpeedMultiplier = 1.5

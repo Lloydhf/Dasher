@@ -1,14 +1,18 @@
-# DASHER 0.11.2 — Rush
+# DASHER 0.11.4 — Rush
 
-Kısa, ileri yönlü yarışlar için geliştirme/test paketi. Şimdilik **tek harita: Crystal Run**. Ana rotada **33**, yan rotalarda **14 atlayış** bulunur. Bu düzenlemede bitiş 48 stud yaklaştırıldı. Beş bölüm; mağara geçişi, kaybolan platformlar, hareketli kristal ve farklı riskte yollar içerir. Başlangıç ve bölüm sonlarında güvenli iniş alanları vardır.
+Kısa, ileri yönlü yarışlar için geliştirme/test paketi. Şimdilik **tek harita: Crystal Run**. Ana rotada **33**, yan rotalarda **14 atlayış** bulunur. Beş bölüm; mağara geçişi, kaybolan platformlar, hareketli kristal ve farklı riskte yollar içerir. Başlangıç ve bölüm sonlarında güvenli iniş alanları vardır.
+
+**0.11.4 yeniliği:** Beş bölümün tamamını geçtikten sonra son platformun herhangi bir yerine inmek veya ön kenarındaki tam genişlikte damalı çizgiyi havada ileri yönde geçmek yarışı bitirir. Çizginin dışından dolaşıp platformun köşesine inmek de geçerlidir. Tek haritada oylama ekranı açılmaz; 5 saniyelik bekleyişten sonra geri sayım başlar.
 
 **Updraft yerine Dash ve Double Jump var.** Ana rota, geliştirme satın almadan temel yeteneklerle tamamlanabilir. Parkurdan düşersen başlangıca dönersin; bölüm ilerlemesi yeniden doğma checkpoint’i değildir.
 
 Tur limiti 90 saniye, geri sayım 3 saniyedir; en fazla 10 yarışçı alınır. Mevcut avlu, NPC konuşmaları, welcome ekranı, kozmetik mağazası, envanter, XP/seviye, görevler, seyirci modu ve liderlik sistemi korunur. Robux alışverişi kapalıdır.
 
+Lobide dolaşan oyuncu yeni tur bekleyişi başladığında konumunu korur. Birden çok harita adayı olduğunda oylama 10 saniye sürer; mevcut paket tek haritalıdır.
+
 ## Daha sade yarış ve bitiş ekranı
 
-Yarış ekranındaki sıra ve ilerleme göstergeleri kaldırıldı. Dash ve Double Jump, ekrana göre 52 veya 56 piksellik kare düğmelerde gösterilir. Bitiş özeti en fazla **310 × 116 piksel** kaplar; açıkken oyunun yardımcı düğmeleri ve yetenek HUD’ı gizlenir. Menü açıldığında özet kapanır. Telefon görünümünde Roblox’un kendi zıplama düğmesi ayrıca dikkate alınır.
+Yarış ekranındaki sıra ve ilerleme göstergeleri kaldırıldı. Dash ve Double Jump, ekrana göre 52 veya 56 piksellik kare düğmelerde gösterilir. Bitiş özeti en fazla **310 × 116 piksel** kaplar; açıkken oyunun yardımcı düğmeleri ve yetenek HUD’ı gizlenir. Kişisel rekor kırıldığında bitiş sırasının yanında **NEW BEST!** görünür. Hareketi azaltma ayarı açıksa damalı bayrak animasyonu oynatılmadan sonuç kartı gösterilir. Menü açıldığında özet kapanır. Telefon görünümünde Roblox’un kendi zıplama düğmesi ayrıca dikkate alınır.
 
 ## Kontroller
 
@@ -46,13 +50,13 @@ Double Jump değerleri dikey hızdır; metre cinsinden yükseklik değildir. Dou
 
 Dosyayı açmak oyunu Roblox’a yayımlamaz. Arkadaş daveti, yayımlanmış oyunda Roblox’un davet penceresini kullanır; ayrı bir sunucu seçici değildir.
 
-## Bu sürümde doğrulananlar
+## Kaydedilmiş Studio denemeleri — 22 Kasım 2026
 
-- Güncel oyun dosyasının ana rotası Studio’da temel yeteneklerle **53,02 saniyede** tamamlandı. Normal karakter fiziği kullanıldı; konum atlatılmadı. **81 kontrol**, beş bölüm, iki yetenek ve gerçek bitiş ödülü geçti; beklenmeyen reset olmadı.
-- Gerçek bitiş olayından sonra küçük özetin, sığan metinlerin ve gizlenen yardımcı/yetenek HUD’ının durumu ölçüldü. Telefon ve dar ekran önizlemelerinde aynı gerçek sonuç yeniden gösterildi; bunlar ek yarış kazanımı değildir.
-- Yarış HUD’ı ve özet için kaydedilen ekran boyutlarında taşma/örtüşme bulunmadı. Özet açıkken menü açılması da kontrol edildi.
-- **108 kural/kayıt, 133 harita/fizik ve 73 paket kontrolü** geçti. 11 Luau betiği derlendi ve oyun dosyasındaki kaynaklarla eşleşti.
+- **Damalı çizginin dış şeridinden havada Dash:** ana rota temel yeteneklerle **51,92 saniyede** tamamlandı; **86 kontrol** kaydedildi.
+- **Çizginin yanından dolaşıp platformun köşesine iniş:** ana rota temel yeteneklerle **53,07 saniyede** tamamlandı; **87 kontrol** kaydedildi.
+- İki koşuda da normal karakter fiziği kullanıldı, beş bölüm sırayla sayıldı ve yalnızca bir bitiş ödülü verildi; beklenmeyen reset olmadı.
+- Sonuç kartı iki koşuda da görünür kaldı. Dash ile geçişte damalı bayrak oynadı; hareketi azaltma açık olan köşe inişinde kart doğrudan gösterildi.
 
-**Test sınırları:** Bunlar tek Studio oyuncusuyla otomatik kontrollerdir. 10 gerçek oyuncuyla yarış, insan oynanış değerlendirmesi, gerçek telefon dokunmatiği, gamepad, canlı kayıt hizmeti ve yan rotaların tam oynanışı henüz doğrulanmadı. Yan atlayışlar fizik hesabıyla kontrol edildi. Bu arayüz/bitiş düzenlemesinde coin alışverişi veya cooldown için yeni canlı test iddiası yoktur; kurallar ve kayıt geçişleri kaynak testleriyle kontrol edildi. Yayınlama yapılmadı.
+**Test sınırları:** Bunlar 22 Kasım’da tek Studio oyuncusuyla yapılan otomatik denemelerdir; GitHub yüklemesi için yeni oyuncu testi yapılmış sayılmaz. 10 gerçek oyuncuyla yarış, insan oynanış değerlendirmesi, gerçek telefon dokunmatiği, gamepad, canlı kayıt hizmeti ve yan rotaların tam oynanışı henüz doğrulanmadı. Yan atlayışlar fizik hesabıyla kontrol edilir. GitHub paketini güncellemek Roblox deneyimini yayımlamaz.
 
-Ayrıntılar: `docs/native-validation.json`, `docs/server-rules-results.json`, `docs/map-validation.json`, `docs/package-validation.json`. Geçici test sürücüleri teslim edilen oyun dosyasına dahil değildir.
+Güncel kaynak/paket kontrolleri ve geçmiş sürüm kayıtları: [docs/TESTING.md](docs/TESTING.md). Depodaki [ekran görüntüleri](assets/screenshots/README.md) 4 Kasım tarihli **0.11.2** görüntüleridir; yeni bitiş davranışını göstermez. Geçici test sürücüleri teslim edilen oyun dosyasına dahil değildir.

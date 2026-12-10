@@ -1,12 +1,14 @@
-# DASHER — Rush 0.11.2
+# DASHER — Rush 0.11.4
 
 A Roblox parkour racing prototype built around **Dash + Double Jump** and short, forward-moving courses. The current pilot, **Crystal Run**, combines precision blocks, a crystal cave, disappearing platforms, a moving platform and alternative routes across five sections.
+
+**New in 0.11.4:** after clearing all five sections, land anywhere on the final platform or cross its full-width front stripe in the forward direction while airborne to finish. Single-map rounds now have a five-second wait without a vote panel; the finish card marks **NEW BEST!** and respects reduced-motion settings.
 
 **Concept, game design and creative direction: Kuzey (Lloydhf).** Implementation, testing, build tooling and documentation include OpenAI Codex assistance. [Design case study](docs/PORTFOLIO.md) · [Türkçe rehber](BASLA.md) · [Verification](docs/TESTING.md)
 
 ![Actual Crystal Run gameplay with Dash and Double Jump controls](assets/screenshots/crystal-run.png)
 
-*Actual local Roblox Studio gameplay, captured on 4 November 2026. [Welcome screen](assets/screenshots/welcome.png) · [Capture provenance](assets/screenshots/README.md).*
+*Actual Rush 0.11.2 gameplay, captured on 4 November 2026. These images predate the 0.11.4 finish changes. [Welcome screen](assets/screenshots/welcome.png) · [Capture provenance](assets/screenshots/README.md).*
 
 ## Try the current build
 
@@ -20,6 +22,7 @@ This is a **local development/playtest release**, with a roster for up to ten ra
 - **Dash:** Q, in the movement direction or the camera's horizontal direction when stationary. Base cooldown is **3 seconds**.
 - **Double Jump:** release Space and press again while airborne. It permits one extra jump per airborne sequence and requires both a landing and **4 seconds** since its previous approved use. Falling or resetting does not skip that cooldown.
 - **Short rounds:** a 90-second configured race limit, 3-second start countdown and five sequential sections. Falling returns the player to the start; section progress is not a respawn checkpoint.
+- **Less waiting:** the single-course intermission lasts 5 seconds and hides voting. Players already walking in the lobby keep their position when the next intermission begins.
 - **Small HUD:** compact square ability controls; the rank badge and progress bar were removed. The finish card hides helper buttons, ability controls and duplicate reward notifications while visible.
 - **Social lobby:** welcome screen, vendor conversations, cosmetic shop, inventory, quests, XP/levels, spectating and rankings remain. Robux purchases are disabled.
 
@@ -46,9 +49,9 @@ The Double Jump cooldown stays at four seconds. These earned upgrades affect mov
 | Editable geometry and single-course layout | `tools/world.py`, `tools/maps/crystal_run.py` |
 | Build and repeatable checks | [Test instructions](tests/README.md) |
 
-Run `python tools/build_release.py` to validate map geometry and rebuild **Dasher.rbxlx** from this repository. The **4 November 2026** GitHub refresh reproduced the shipped place byte-for-byte, matched and compiled all **11 Luau sources**, and passed **108 rule/profile, 133 map/physics and 73 package checks**.
+Run `python tools/build_release.py` to validate map geometry and rebuild **Dasher.rbxlx** from this repository. [Verification](docs/TESTING.md) separates repeatable source/package checks from the retained Studio runs and records the exact build fingerprint.
 
-The retained **1 November** Studio report records a **53.02-second** base-ability route, **81 checks** and no unexpected resets, plus desktop and simulated-phone UI checks. This refresh verified the retained fixture's source and geometry; its original raw log is no longer available locally for reparsing. No new Studio session was run. [Evidence and limits](docs/TESTING.md).
+The retained **22 November 2026** report records two automated, single-player Studio runs at base ability levels: **51.92 seconds** with an airborne Dash across the stripe, and **53.07 seconds** with a corner landing. Both cleared all five sections and received one finish reward, without unexpected resets. These are technical checks, not new-player observations. [Evidence and limits](docs/TESTING.md).
 
 Real ten-player sessions, human difficulty/retention testing, physical phone/controller input, live saving and complete native traversal of the alternative routes remain to be tested. The separate [onboarding research proposal](https://github.com/Lloydhf/game-design-research) has not been implemented as an A/B experiment here.
 

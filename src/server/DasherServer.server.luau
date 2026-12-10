@@ -62,7 +62,8 @@ local rateLimits = {}
 local activeMap = nil
 local startPart = nil
 local finishPart = nil
-local finishPad = nil
+local finishDeck = nil
+local finishApproachSide = 1
 local gates = {}
 local courseStages = {}
 local hazards = {}
@@ -181,7 +182,8 @@ local function teleport(player, target, frozen)
 	setCharacterMotion(player, frozen)
 	local data = roster[player]
 	if data then
-		data.lastWorldPosition = target.Position
+		-- The new attempt's first observed position starts a fresh movement segment.
+		data.lastWorldPosition = nil
 		data.lastSample = now()
 		data.teleportAt = now()
 		data.teleportPosition = target.Position
@@ -447,7 +449,7 @@ local function finishRun(player)
 	end
 	local elapsed = now() - record.runStartedAt
 	local routeLength = (finishPart.Position - startPart.Position).Magnitude
-	-- Every section must be completed in order before exact supported goal contact.
+	-- Every section must be completed in order before crossing the line.
 	if not TowerRules.CanFinish(phase, record, profiles:IsReady(player), elapsed,
 		routeLength / math.max(Config.WalkSpeed, Config.DashSpeed)) then
 		-- An early/unready contact cannot award a finish, but it also must not
@@ -563,6 +565,7 @@ end
 local function validateRacer(player, record, timestamp)
 	local _, root, humanoid = characterParts(player)
 	if not root or not humanoid or humanoid.Health <= 0 then
+		record.lastWorldPosition = nil
 		return
 	end
 	local position = root.Position
@@ -585,6 +588,7 @@ local function validateRacer(player, record, timestamp)
 	-- Authoritative skill cooldowns, contact-based progress, finish eligibility,
 	-- hazards, bounds and non-finite physics protection remain active.
 	local routePrevious = record.lastWorldPosition or position
+	local clearedBeforeSample = record.gate == #gates
 	local support = groundSupport(root, humanoid, record, timestamp)
 	local grounded, groundPart = refreshGround(record, root, humanoid, timestamp, support)
 	local axis = horizontal(finishPart.Position - startPart.Position)
@@ -625,15 +629,18 @@ local function validateRacer(player, record, timestamp)
 			record.safeOffset = groundPart.CFrame:ToObjectSpace(root.CFrame)
 		end
 	end
-	local finishLocal = finishPart and finishPart.CFrame:PointToObjectSpace(position)
-	if finishLocal and TowerRules.FinishContact(
-		finishLocal.X, finishLocal.Y, finishLocal.Z, finishPart.Size.X, finishPart.Size.Y, finishPart.Size.Z,
-		grounded and groundPart == finishPad) then
-		finishRun(player)
-		return
-	end
 	record.lastWorldPosition = position
 	record.lastSample = timestamp
+	if clearedBeforeSample then
+		-- A corner landing can arrive from outside the width of the front stripe.
+		local landedOnDeck = grounded and groundPart == finishDeck
+		if landedOnDeck or TowerRules.CrossedFinishLine(
+			finishPart.CFrame:PointToObjectSpace(routePrevious),
+			finishPart.CFrame:PointToObjectSpace(position),
+			finishApproachSide, finishPart.Size.X * 0.5, -finishPart.Size.Y * 0.5) then
+			finishRun(player)
+		end
+	end
 end
 
 local function applyLighting(id)
@@ -674,9 +681,13 @@ local function loadMap(id)
 	local clone = template:Clone()
 	local mapStart = clone:FindFirstChild("Start")
 	local mapFinish = clone:FindFirstChild("Finish")
+	local mapCourse = clone:FindFirstChild("Course")
+	local deckModel = mapCourse and mapCourse:FindFirstChild("FinishDeck")
+	local deck = deckModel and deckModel:FindFirstChild("Walkable")
 	local folder = clone:FindFirstChild("Gates")
 	local bounds = clone:FindFirstChild("Bounds")
 	if not mapStart or not mapStart:IsA("BasePart") or not mapFinish or not mapFinish:IsA("BasePart")
+		or not deck or not deck:IsA("BasePart") or not deck.CanCollide
 		or not folder or not bounds or not bounds:IsA("BasePart") then
 		clone:Destroy()
 		warn("[Dasher] Map contract incomplete for " .. id)
@@ -688,7 +699,8 @@ local function loadMap(id)
 	clone.Name = "ActiveMap"
 	clone.Parent = workspace
 	activeMap, startPart, finishPart = clone, mapStart, mapFinish
-	finishPad = clone:FindFirstChild("FinishPad", true)
+	finishDeck = deck
+	finishApproachSide = mapFinish.CFrame:PointToObjectSpace(mapStart.Position).Z >= 0 and 1 or -1
 	boundsPart = bounds
 	groundParams.FilterDescendantsInstances = {clone}
 	gates = {}
@@ -1108,12 +1120,12 @@ local function runRounds()
 		finishers, roster, spectating, votes = {}, {}, {}, {}
 		finishClaims = {}
 		roundEndReason, finalSprint = nil, false
-		for _, player in Players:GetPlayers() do
-			player:SetAttribute("IsRacing", false)
-			teleport(player, lobbyCFrame(player), false)
-		end
 		voteOptions = RoundRules.ChooseOptions(Config.MapOrder, previousMap, random)
-		if not waitPhase(timings.intermission) then
+		local lobbyDuration = timings.intermission
+		if #voteOptions == 1 then
+			lobbyDuration = math.min(lobbyDuration, Config.SingleMapIntermission)
+		end
+		if not waitPhase(lobbyDuration) then
 			continue
 		end
 		mapId = RoundRules.Resolve(voteOptions, votes, random) or Config.MapOrder[1]
@@ -1167,9 +1179,11 @@ local function runRounds()
 		roundEndReason = roundEndReason or (timeLeft <= 0 and "TimeUp" or "NoRacers")
 		spectating = {}
 		applyLobbyLighting()
-		for _, player in Players:GetPlayers() do
-			player:SetAttribute("IsRacing", false)
-			teleport(player, lobbyCFrame(player), false)
+		for player, record in roster do
+			if player.Parent == Players and not record.finished and not record.forfeited then
+				player:SetAttribute("IsRacing", false)
+				teleport(player, lobbyCFrame(player), false)
+			end
 		end
 		waitPhase(timings.results)
 	end

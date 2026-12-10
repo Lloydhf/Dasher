@@ -13,11 +13,17 @@ function TowerRules.GroundContact(distance, feetDistance, normalY, verticalSpeed
 		and distance >= feetDistance - 0.55 and distance <= feetDistance + 0.55
 end
 
-function TowerRules.FinishContact(localX, localY, localZ, sizeX, sizeY, sizeZ, supported)
-	-- The root centre must enter the marked pad's exact prism while its feet
-	-- actually rest on that pad. No swept path, avatar padding or contact below.
-	return supported and math.abs(localX) <= sizeX * 0.5
-		and math.abs(localY) <= sizeY * 0.5 and math.abs(localZ) <= sizeZ * 0.5
+function TowerRules.CrossedFinishLine(previous, current, approachSide, halfWidth, surfaceY)
+	-- In pad-local space Z=0 is the painted centre line. Find where the root
+	-- crossed it, even when both replicated samples missed the entire pad.
+	local before = previous.Z * approachSide
+	local after = current.Z * approachSide
+	if before <= 0 or after > 0 then return false end
+
+	local fraction = before / (before - after)
+	local x = previous.X + fraction * (current.X - previous.X)
+	local y = previous.Y + fraction * (current.Y - previous.Y)
+	return math.abs(x) <= halfWidth and y >= surfaceY
 end
 
 function TowerRules.ShuttleAlpha(elapsed, period, dwell)

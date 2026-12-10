@@ -1,32 +1,45 @@
-# Rush 0.11.2 verification
+# Rush 0.11.4 verification
 
-## Offline refresh — 4 November 2026
+## Offline publication checks — 10 December 2026
 
-The source package and Desktop delivery match their original manifest. A clean staged rebuild using `python tools/build_release.py` reproduced the exact shipped place:
+The current source and Studio package carry Rush **0.11.4**. A clean staged rebuild reproduced the canonical place byte for byte. The production place is **1,696,566 bytes**, with SHA-256:
 
-`fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c`
+`ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af`
 
 | Check | Result | Scope |
 | --- | ---: | --- |
-| Rule/profile suite | 108 passed | Actual shared and profile code with deterministic in-memory Roblox service doubles |
+| Rule/profile suite | 122 passed | Actual shared and profile code with deterministic in-memory Roblox service doubles |
 | Map/physics validation | 133 passed | Main and branch geometry, base-stat reachability, avatar arcs, sequential gates and finish placement |
-| Package validation | 73 passed | Production structure, absence of shipped QA instances/flags, source comparison and compilation |
+| Package validation | 74 passed | Production structure, absence of shipped QA instances/flags, source comparison and compilation |
 | Embedded Luau sources | 11 matched and compiled | Exact comparison after XML newline normalization; raw source hashes retained |
 
-These **314 checks** do not run Roblox physics or contact a live DataStore. [Run them locally](../tests/README.md). The machine-readable reports are [rules](server-rules-results.json), [map](map-validation.json), [package](package-validation.json) and [refresh verification](PUBLICATION-VERIFICATION.json).
+These **329 offline checks** do not run Roblox physics or contact a live DataStore. [Run them locally](../tests/README.md). The machine-readable reports are [rules](server-rules-results.json), [map](map-validation.json), [package](package-validation.json) and [publication verification](PUBLICATION-VERIFICATION.json).
 
-## Retained native evidence — 1 November 2026
+## Retained Studio evidence — 22 November 2026
 
-[native-validation.json](native-validation.json) is the report shipped with the source package, bound to the production SHA above and fixture identity `rush011-28fdf3b6d8`. It records one Studio player's main-route traversal using normal Humanoid movement and the production ability-request path: **81 checks**, **53.02 seconds**, five sections, both abilities, a real finish reward and **zero unexpected resets**.
+[native-validation.json](native-validation.json) records two automated, single-player Studio sessions against the production SHA above. Both used normal character physics, production ability requests and base ability levels.
 
-The report also records the actual finish summary and desktop, phone-preview and narrow-screen layouts. Phone/narrow finish cards reused the real recorded result; they were not additional race wins. This shorter-finish/UI pass does not claim a new native purchase or cooldown test.
+| Finish route | Recorded checks | Recorded race time | Result |
+| --- | ---: | ---: | --- |
+| Airborne Dash across the outer part of the front stripe | 86 | 51.92 seconds | Five ordered sections, one finish reward, zero unexpected resets |
+| Approach outside the stripe, then land on the deck corner | 87 | 53.07 seconds | Outside aerial crossing rejected; valid landing awarded one finish after five sections, zero unexpected resets |
 
-During this refresh, the retained QA fixture hash was checked, its gameplay sources were compared with the production sources and its non-script geometry matched the current place. **The original raw Studio log is no longer present locally**, so its events could not be independently re-collected. The published report is retained evidence from the original task, not a new native test. No Studio session was started during the GitHub refresh.
+The report also records the visible result card, the **NEW BEST!** title, single-map waiting without voting, lobby-position preservation and finish feedback with reduced motion enabled or disabled. It includes a time-limit return and a compact-card preview. These observations concern the recorded sessions; they do not establish human understanding or behavior on physical phones/controllers.
+
+The public report anonymises **two player display strings**. The original local source report remains intact, and this redaction does not alter the production place. Raw Studio logs and temporary automation drivers are not shipped.
+
+On **10 December**, both retained logs were re-parsed with the original collector in dry-run mode after matching their collection-time hashes. One log had later text appended; its exact original snapshot was recovered from the matching prefix. The retained corner-test fixture also matched the production sources and geometry. The older airborne-Dash fixture bytes were not independently revalidated during this refresh.
+
+No new Studio session was run for this GitHub publication. The November sessions remain dated evidence; the December offline checks do not repeat their native gameplay or UI observations.
+
+## Earlier 0.11.2 evidence
+
+The **1 November 2026** Studio run recorded **81 checks**, a **53.02-second** base-ability route and no unexpected reset. The **4 November** publication refresh recorded **108 rule/profile, 133 map/physics and 73 package checks**, totaling **314**, with eleven embedded sources matched and compiled. Those results concern 0.11.2 and must not be attributed to a new run of 0.11.4. The [original verification record](https://github.com/Lloydhf/Dasher/blob/6e76940cf8486d0f877eab8eb3a4beed8d68a58f/docs/TESTING.md) remains in Git history, including its original-log availability limitation.
 
 ## Remaining checks
 
-Real ten-player racing, external human playtests, physical phone touch/controller input, live persistence and full native traversal of alternative routes are still outstanding. Branch jumps have analytic physics coverage. No live deployment, purchase-receipt fulfillment or player-retention outcome is claimed. Robux purchases remain disabled.
+Real ten-player racing, external human playtests, physical phone touch/controller input, live persistence and full native traversal of alternative routes are still outstanding. Branch jumps have analytic physics coverage. No live deployment, purchase-receipt fulfillment or player-retention outcome is claimed. Robux purchases remain disabled. The proposed onboarding A/B study has not been implemented here.
 
 ## Screenshots
 
-The [welcome and course images](../assets/screenshots/README.md) are existing application captures from 4 November. They document the current presentation, not the successful completion of a new gameplay test.
+The [welcome and course images](../assets/screenshots/README.md) were captured on **4 November 2026 in Rush 0.11.2**. They document that version's presentation and predate the 0.11.4 finish changes. Their capture dates and provenance remain unchanged.

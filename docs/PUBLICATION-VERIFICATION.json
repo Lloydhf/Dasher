@@ -1,57 +1,103 @@
 {
-  "date": "2026-11-04",
-  "version": "0.11.2-rush",
-  "productionPlaceSha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+  "date": "2026-12-10",
+  "version": "0.11.4-rush",
+  "previousGitHubVersion": "0.11.2-rush",
+  "previousGitHubCommit": "6e76940cf8486d0f877eab8eb3a4beed8d68a58f",
+  "productionPlaceSha256": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
   "byteIdenticalRebuild": true,
-  "sourcePackageAndDesktopMatch": true,
+  "canonicalGameSourceAndDesktopMatch": true,
   "gameplayChangedDuringGitHubRefresh": false,
   "checks": {
-    "rules": 108,
+    "rules": 122,
     "mapAndPhysics": 133,
-    "package": 73,
-    "total": 314,
+    "package": 74,
+    "total": 329,
     "compiledAndMatchedScripts": 11
   },
   "sourceSha256": {
-    "src/client/DasherClient.client.luau": "49daca279b5573524807f6e73a93b7a115926b432319f79c61227ca8ae36277c",
+    "src/client/DasherClient.client.luau": "07d447ad315c34a9d648c1b73f9c28429060f5571c763f62e372a1b6d46c1c9c",
     "src/server/CourseMotion.luau": "e30bc5e8b1615399ca009d33995c25a3bdaf68c63ed18f69ce055dfe344b2ff3",
-    "src/server/DasherServer.server.luau": "f430793c6a44fad63f55484feed02748b75a690a24792f08499a4aa1b88d3a7a",
+    "src/server/DasherServer.server.luau": "d374c86ea709a713b7bae8e268ca6fa7e9d9d3dfeeee86bbf331b2cdb85543a2",
     "src/server/ProfileStore.luau": "3529abc2bb80431aa1315c87263fd9ba5ceec217a956674bad0b2aa3ac22826c",
     "src/server/RoundRules.luau": "ea35d8ff486442a7ef49c09d9207009b8b9f7e3fe5d96d23519c6bb0780f9419",
-    "src/server/TowerRules.luau": "25db7418cc6364cb36493cf52435a5a27a4ff1afb2522325b3b508b1d3bf435a",
+    "src/server/TowerRules.luau": "567590f4b1bbf494fa902264fcb71568d6ee33cd4f779ce782ff2373a93e9de4",
     "src/server/WeeklyLeaderboard.luau": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
-    "src/shared/Config.luau": "9dfedfecabfcc0f2a43820aaa26accfee6395a0c64567b5bdb08f5dfe705ce11",
+    "src/shared/Config.luau": "1d3d222b2e626ea8bc14feb76027555e63630c1396b219b126391d4ef472466a",
     "src/shared/ResetHold.luau": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
     "src/shared/RoundClock.luau": "a27ea90c4fb03282b621b3c289e1d1f0a9cc2936b85056b33abe02c3034319e3",
     "src/shared/SkillRules.luau": "f50f20c740f8f9e2dfc01a06e69c2529b03ea140ee083afef7b6e197b4773f1e"
   },
-  "portableHarnessSha256": "f09c72ad5131c615a9274f60d6db3dabb6988e8cb88252d09e975e6a5c569dfd",
+  "portableHarnessSha256": "3abb476f99b87030de5433d14058179118603829aa9f17c0693994e14f68f857",
+  "portableHarnessChanges": [
+    "Repository-relative source root",
+    "Ignored .test-output directory",
+    "LUAU_BIN or PATH executable discovery"
+  ],
   "retainedNativeEvidence": {
-    "reportDate": "2026-11-01",
-    "reportSha256": "dfcfd93ec0649191da0e77efc18585fddf158e8ceb6b4e52e6e7adf9e349d882",
-    "reportPreservedUnchanged": true,
-    "checksReported": 81,
-    "finishSecondsReported": 53.01646304130554,
-    "unexpectedResetsReported": 0,
-    "fixtureIdentity": "rush011-28fdf3b6d8",
-    "fixtureSha256": "f8b6402b1576777233fda37d71e9f6ee74ad324d2ecefb7ace91c2c7ee2c2e16",
-    "fixtureGeometryMatchesCurrentProduction": true,
-    "fixtureWrapsCurrentProductionSources": true,
-    "originalRawLogLocallyAvailable": false,
-    "originalLogReparsedDuringRefresh": false,
+    "reportDate": "2026-11-22",
+    "originalReportSha256": "64e75c9bf81d521fea01a866a63b4ac918c568e5a27680f056db12030b8ba8df",
+    "publicReportSha256": "898a60a55e4e9851620f69d42a364aeede0898338bc0d97e9abb4634f65b9240",
+    "publicReportSanitizedDisplayNameCount": 2,
+    "sanitizedFields": [
+      "runs.air_dash.finish_hud.toastText",
+      "runs.corner.finish_hud.toastText"
+    ],
+    "otherwiseSemanticallyIdentical": true,
+    "runs": {
+      "air_dash": {
+        "checksReported": 86,
+        "finishSecondsReported": 51.91542601585388,
+        "unexpectedResetsReported": 0,
+        "finishCountReported": 1
+      },
+      "corner": {
+        "checksReported": 87,
+        "finishSecondsReported": 53.065001010894775,
+        "unexpectedResetsReported": 0,
+        "finishCountReported": 1
+      }
+    },
+    "rawLogVerification": {
+      "air_dash": {
+        "available": true,
+        "recordedSha256": "c5d174f19fde9f9fbacf7df70d45d15d49a4cffa338e2b4cdd55dab74dc6276e",
+        "matchesRecordedHash": true
+      },
+      "corner": {
+        "available": true,
+        "recordedSha256": "f9c12b06695a1e86b3faa5e82d72cc5cabae18ab9f95a5d085dc9c91d93ffb69",
+        "matchesRecordedHash": false,
+        "recordedSnapshotRecoveredAsExactPrefix": true,
+        "recordedSnapshotBytes": 402268,
+        "laterAppendedBytes": 4085
+      }
+    },
+    "originalLogSnapshotsReparsedDuringRefresh": true,
+    "cornerFixture": {
+      "identity": "rush011-f50c0a52b2",
+      "sha256": "a878692fc8dcaf380c6a4879ddad56d326796d7966cfd8690a9404b35e00883c",
+      "geometryMatchesProduction": true,
+      "wrapsCurrentProductionSource": true
+    },
+    "airDashFixtureBytesIndependentlyRevalidated": false,
+    "rawNativeLogsIncluded": false,
     "newNativeSessionDuringRefresh": false
   },
-  "currentScreenshots": {
+  "screenshots": {
     "captureDate": "2026-11-04",
+    "capturedGameVersion": "0.11.2-rush",
+    "currentVersionScreenshots": false,
     "actualApplicationCaptures": true,
     "gameplayPixelsGenerated": false
   },
   "robloxPublishedByThisRefresh": false,
   "limitations": [
-    "Original raw native Studio log is no longer locally present; report is retained original evidence.",
-    "No real ten-player race, external human playtest, physical phone/controller input or live persistence test.",
-    "Alternative routes have analytic coverage, not a complete native playthrough.",
-    "No new native cooldown/purchase test in the shorter-finish UI pass.",
-    "No live availability verification or onboarding A/B experiment."
+    "Native runs are retained 22 November automated single-player evidence; no new Studio session was run.",
+    "The corner log grew after collection; its exact recorded snapshot was recovered as a SHA-256-matching prefix before reparsing.",
+    "The retained corner fixture was independently matched to current source and geometry; the prior AirDash fixture bytes were not independently revalidated.",
+    "Two player display-name strings were anonymised in public native evidence; the original local evidence and game place were not changed.",
+    "Screenshots are dated 4 November and show 0.11.2, not the later finish behavior.",
+    "No real ten-player race, external human playtest, physical phone/controller input, live persistence, current live availability or onboarding A/B experiment was verified.",
+    "Alternative routes have analytic coverage, not a complete native playthrough."
   ]
 }

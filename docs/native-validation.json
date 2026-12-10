@@ -1,542 +1,179 @@
 {
   "passed": true,
-  "release_version": "0.11.2-rush",
-  "production_sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
-  "fixture_identity": "rush011-28fdf3b6d8",
-  "source_log": {
-    "file": "0.745.0.7451137_20261101T144354Z_Studio_B9758_last.log",
-    "sha256_at_collection": "5118a5ade5bf9898d436ba1efdd47d4f2ae668b8e74850c240b63eedcc9275d8",
-    "begin_line": 2402,
-    "complete_line": 2516,
-    "begin_utc": "2026-11-01T14:45:55.803Z",
-    "complete_utc": "2026-11-01T14:47:02.550Z",
-    "window_ends_before_line": null
+  "release_version": "0.11.4-rush",
+  "production_sha256": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+  "fixture_identities": {
+    "air_dash": "rush011-84bbb4ff18",
+    "corner": "rush011-f50c0a52b2"
   },
-  "baseline": {
-    "passed": true,
-    "checks": 81,
-    "finish_seconds": 53.01646304130554,
-    "unexpected_resets": 0,
-    "dash_approvals": 1,
-    "double_jump_approvals": 1,
-    "finish_result": {
-      "time": 53.01646304130554,
-      "xp": 150,
-      "coins": 20,
-      "finishEffect": "none",
-      "personalBest": true,
-      "rank": 1
-    },
-    "check_names": [
-      "Fresh Studio profile has no test coins",
-      "Real Skills shop opens",
-      "Forward course has exact finish pad",
-      "Base skill levels for full traversal",
-      "Reach takeoff Moss01",
-      "Landed Moss01",
-      "Reach takeoff Moss02",
-      "Landed Moss02",
-      "Reach takeoff Moss03",
-      "Landed Moss03",
-      "Reach takeoff Moss04",
-      "Landed Moss04",
-      "Reach takeoff Moss05",
-      "Landed Moss05",
-      "Reach takeoff Moss06",
-      "Landed Moss06",
-      "Reach takeoff Landing01",
-      "Landed Landing01",
-      "Section 1 credited in order",
-      "Reach takeoff CaveApproach",
-      "Landed CaveApproach",
-      "Reach takeoff CrystalLedge",
-      "DoubleJump approved on cave ledge",
-      "Landed CrystalLedge",
-      "Reach takeoff CaveBalcony",
-      "Landed CaveBalcony",
-      "Reach takeoff CaveCut",
-      "Landed CaveCut",
-      "Reach takeoff CaveStep",
-      "Landed CaveStep",
-      "Reach takeoff CaveExit",
-      "Landed CaveExit",
-      "Reach takeoff Landing02",
-      "Landed Landing02",
-      "Section 2 credited in order",
-      "Reach takeoff PulseApproach",
-      "Landed PulseApproach",
-      "Reach takeoff PulseEntry",
-      "Landed PulseEntry",
-      "Reach takeoff Pulse01",
-      "Landed Pulse01",
-      "Reach takeoff Pulse02",
-      "Landed Pulse02",
-      "Reach takeoff Pulse03",
-      "Landed Pulse03",
-      "Reach takeoff PulseExit",
-      "Landed PulseExit",
-      "Reach takeoff Landing03",
-      "Landed Landing03",
-      "Section 3 credited in order",
-      "Reach takeoff ShuttleEntry",
-      "Landed ShuttleEntry",
-      "Reach takeoff CrystalShuttle",
-      "Landed CrystalShuttle",
-      "Reach takeoff ShuttleExit",
-      "Landed ShuttleExit",
-      "Reach takeoff Current01",
-      "Landed Current01",
-      "Reach takeoff Current02",
-      "Landed Current02",
-      "Reach takeoff Landing04",
-      "Landed Landing04",
-      "Section 4 credited in order",
-      "Reach takeoff Sun01",
-      "Landed Sun01",
-      "Reach takeoff DashReceiver",
-      "Dash approved across long gap",
-      "Landed DashReceiver",
-      "Reach takeoff Sun02",
-      "Landed Sun02",
-      "Reach takeoff Sun03",
-      "Landed Sun03",
-      "Reach takeoff Landing05",
-      "Landed Landing05",
-      "Section 5 credited in order",
-      "Reach takeoff FinishDeck",
-      "Landed FinishDeck",
-      "Walk onto exact finish line",
-      "Base route completed without unexpected resets",
-      "All five sections required",
-      "Both skills used in complete run"
-    ],
-    "failures": [],
-    "method": "One Studio player; disposable route driver uses normal Humanoid movement and real physics, without traversal teleports or forced phase clocks. Skill requests use the production request path."
-  },
-  "ui_checks": {
-    "minimal_race": {
-      "passed": true,
-      "evidence": {
-        "line": 2533,
-        "timestamp": "2026-11-01T14:47:56.599Z",
-        "marker": "RUSH_MINIMAL_RACE",
-        "data": {
-          "toastTextFits": true,
-          "doubleLabel": "JUMP",
-          "overlaps": [],
-          "rects": {
-            "run": {
-              "y": 485,
-              "h": 20,
-              "w": 120,
-              "x": 346
-            },
-            "double": {
-              "y": 509,
-              "h": 56,
-              "w": 56,
-              "x": 410
-            },
-            "balance": {
-              "y": 10,
-              "h": 54,
-              "w": 148,
-              "x": 652
-            },
-            "menu": {
-              "y": 10,
-              "h": 44,
-              "w": 104,
-              "x": 12
-            },
-            "status": {
-              "y": 10,
-              "h": 52,
-              "w": 240,
-              "x": 286
-            },
-            "toast": {
-              "y": 72,
-              "h": 36,
-              "w": 360,
-              "x": 226
-            },
-            "skills": {
-              "y": 509,
-              "h": 56,
-              "w": 120,
-              "x": 346
-            },
-            "dash": {
-              "y": 509,
-              "h": 56,
-              "w": 56,
-              "x": 346
-            },
-            "reset": {
-              "y": 521,
-              "h": 44,
-              "w": 140,
-              "x": 12
-            }
-          },
-          "menuOpen": false,
-          "summaryTextFits": true,
-          "abilitiesVisible": true,
-          "progressVisible": false,
-          "rankVisible": false,
-          "phase": "Racing",
-          "outside": [],
-          "dashLabel": "READY",
-          "summaryTitleFits": true,
-          "summaryVisible": false,
-          "toastText": "SECTION 3   +3 COINS   +25 XP",
-          "root": [
-            0,
-            0,
-            812,
-            577
-          ],
-          "utilityVisible": false,
-          "modalVisible": false,
-          "rank": "1st"
-        }
-      }
-    },
-    "actual_finish_feedback": {
-      "passed": true,
-      "evidence": {
-        "line": 2517,
-        "timestamp": "2026-11-01T14:47:02.849Z",
-        "marker": "RUSH_ACTUAL_FINISH",
-        "data": {
-          "toastTextFits": true,
-          "doubleLabel": "JUMP",
-          "overlaps": [],
-          "rects": {
-            "balance": {
-              "y": 10,
-              "x": 652,
-              "w": 148,
-              "h": 54
-            },
-            "summaryClose": {
-              "y": 237,
-              "x": 507,
-              "w": 44,
-              "h": 44
-            },
-            "status": {
-              "y": 10,
-              "x": 286,
-              "w": 240,
-              "h": 52
-            },
-            "summaryOpen": {
-              "y": 292,
-              "x": 263,
-              "w": 286,
-              "h": 44
-            },
-            "menu": {
-              "y": 10,
-              "x": 12,
-              "w": 104,
-              "h": 44
-            },
-            "summary": {
-              "y": 230,
-              "x": 251,
-              "w": 310,
-              "h": 116
-            }
-          },
-          "menuOpen": false,
-          "summaryTextFits": true,
-          "abilitiesVisible": false,
-          "progressVisible": false,
-          "rankVisible": false,
-          "finish": {
-            "time": 53.01646304130554,
-            "xp": 150,
-            "coins": 20,
-            "finishEffect": "none",
-            "personalBest": true,
-            "rank": 1
-          },
-          "identity": "rush011-28fdf3b6d8",
-          "root": [
-            0,
-            0,
-            812,
-            577
-          ],
-          "outside": [],
-          "fingerprint": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
-          "dashLabel": "READY",
-          "summaryTitleFits": true,
-          "actualFeedback": true,
-          "summaryVisible": true,
-          "toastText": "Lloyd reached the finish! Final sprint: 30 seconds.",
-          "phase": "Results",
-          "utilityVisible": false,
-          "modalVisible": false,
-          "rank": "1st"
-        }
-      }
-    },
-    "phone_finish_preview": {
-      "passed": true,
-      "evidence": {
-        "line": 2546,
-        "timestamp": "2026-11-01T14:48:28.614Z",
-        "marker": "RUSH_FINISH_PHONE",
-        "data": {
-          "toastTextFits": true,
-          "doubleLabel": "JUMP",
-          "overlaps": [],
-          "rects": {
-            "summaryClose": {
-              "y": 110,
-              "h": 44,
-              "w": 44,
-              "x": 476
-            },
-            "balance": {
-              "y": 10,
-              "h": 54,
-              "w": 148,
-              "x": 590
-            },
-            "menu": {
-              "y": 10,
-              "h": 44,
-              "w": 104,
-              "x": 12
-            },
-            "summaryOpen": {
-              "y": 165,
-              "h": 44,
-              "w": 137,
-              "x": 232
-            },
-            "status": {
-              "y": 10,
-              "h": 52,
-              "w": 240,
-              "x": 255
-            },
-            "summaryWatch": {
-              "y": 165,
-              "h": 44,
-              "w": 137,
-              "x": 381
-            },
-            "summary": {
-              "y": 103,
-              "h": 116,
-              "w": 310,
-              "x": 220
-            },
-            "nativeJump": {
-              "y": 233,
-              "h": 70,
-              "w": 70,
-              "x": 655
-            }
-          },
-          "menuOpen": false,
-          "summaryTextFits": true,
-          "preview": true,
-          "abilitiesVisible": false,
-          "progressVisible": false,
-          "rankVisible": false,
-          "phase": "Racing",
-          "outside": [],
-          "dashLabel": "READY",
-          "summaryTitleFits": true,
-          "summaryVisible": true,
-          "toastText": "SECTION 3   +3 COINS   +25 XP",
-          "root": [
-            0,
-            0,
-            750,
-            323
-          ],
-          "utilityVisible": false,
-          "modalVisible": false,
-          "rank": "1st"
-        }
-      }
-    },
-    "small_finish_preview": {
-      "passed": true,
-      "evidence": {
-        "line": 2552,
-        "timestamp": "2026-11-01T14:48:29.579Z",
-        "marker": "RUSH_FINISH_SMALL",
-        "data": {
-          "toastTextFits": true,
-          "doubleLabel": "JUMP",
-          "overlaps": [],
-          "rects": {
-            "summaryClose": {
-              "y": 135,
-              "h": 44,
-              "w": 44,
-              "x": 311.5
-            },
-            "balance": {
-              "y": 10,
-              "h": 54,
-              "w": 152,
-              "x": 311
-            },
-            "menu": {
-              "y": 10,
-              "h": 44,
-              "w": 88,
-              "x": 12
-            },
-            "summaryOpen": {
-              "y": 190,
-              "h": 44,
-              "w": 109.5,
-              "x": 122.5
-            },
-            "status": {
-              "y": 68,
-              "h": 52,
-              "w": 330,
-              "x": 72.5
-            },
-            "summaryWatch": {
-              "y": 190,
-              "h": 44,
-              "w": 109.5,
-              "x": 244
-            },
-            "summary": {
-              "y": 128,
-              "h": 116,
-              "w": 255,
-              "x": 110.5
-            },
-            "nativeJump": {
-              "y": 188,
-              "h": 70,
-              "w": 70,
-              "x": 380
-            }
-          },
-          "menuOpen": false,
-          "summaryTextFits": true,
-          "preview": true,
-          "abilitiesVisible": false,
-          "progressVisible": false,
-          "rankVisible": false,
-          "phase": "Racing",
-          "outside": [],
-          "dashLabel": "READY",
-          "summaryTitleFits": true,
-          "summaryVisible": true,
-          "toastText": "SECTION 3   +3 COINS   +25 XP",
-          "root": [
-            0,
-            0,
-            475,
-            278
-          ],
-          "utilityVisible": false,
-          "modalVisible": false,
-          "rank": "1st"
-        }
-      }
-    },
-    "open_menu_hides_summary": {
-      "passed": true,
-      "evidence": {
-        "line": 2580,
-        "timestamp": "2026-11-01T14:50:12.960Z",
-        "marker": "RUSH_FINISH_MENU",
-        "data": {
-          "toastTextFits": true,
-          "doubleLabel": "JUMP",
-          "overlaps": [],
-          "rects": {
-            "menu": {
-              "y": 10,
-              "h": 44,
-              "w": 88,
-              "x": 12
-            },
-            "nativeJump": {
-              "y": 188,
-              "h": 70,
-              "w": 70,
-              "x": 380
-            }
-          },
-          "menuOpen": true,
-          "summaryTextFits": true,
-          "abilitiesVisible": false,
-          "progressVisible": false,
-          "rankVisible": false,
-          "phase": "Racing",
-          "outside": [],
-          "dashLabel": "READY",
-          "summaryTitleFits": true,
-          "summaryVisible": false,
-          "toastText": "SECTION 3   +3 COINS   +25 XP",
-          "root": [
-            0,
-            0,
-            475,
-            278
-          ],
-          "utilityVisible": false,
-          "modalVisible": true,
-          "rank": "1st"
-        }
-      }
-    }
-  },
-  "source_rules": {
-    "checks": 108,
-    "passed": true,
-    "hashes_verified": true
-  },
-  "auxiliary_markers": [
-    {
-      "line": 2517,
-      "timestamp": "2026-11-01T14:47:02.849Z",
-      "marker": "RUSH_ACTUAL_FINISH",
-      "data": {
+  "method": "Two single-player Studio sessions. Normal character physics and production skill requests, with base levels and ordered section credits.",
+  "runs": {
+    "air_dash": {
+      "finish_payload_source": "complete and Finish feedback",
+      "single_course": {
+        "seconds": 5,
+        "phaseLabel": "STARTING SOON",
+        "voteVisible": false,
+        "choices": 1,
+        "mapLabel": "CRYSTAL RUN",
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af"
+      },
+      "lobby_position": {
+        "drift": 0,
+        "title": "1st  NEW BEST!",
+        "phase": "Intermission",
+        "walked": 10.08131217956543,
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af"
+      },
+      "finish_mode": "AirDash",
+      "checks": 86,
+      "check_names": [
+        "Fresh Studio profile has no test coins",
+        "Real Skills shop opens",
+        "Forward course has exact finish pad",
+        "Base skill levels for full traversal",
+        "Known finish test mode",
+        "Reach takeoff Moss01",
+        "Landed Moss01",
+        "Reach takeoff Moss02",
+        "Landed Moss02",
+        "Reach takeoff Moss03",
+        "Landed Moss03",
+        "Reach takeoff Moss04",
+        "Landed Moss04",
+        "Reach takeoff Moss05",
+        "Landed Moss05",
+        "Reach takeoff Moss06",
+        "Landed Moss06",
+        "Reach takeoff Landing01",
+        "Landed Landing01",
+        "Section 1 credited in order",
+        "Reach takeoff CaveApproach",
+        "Landed CaveApproach",
+        "Reach takeoff CrystalLedge",
+        "DoubleJump approved on cave ledge",
+        "Landed CrystalLedge",
+        "Reach takeoff CaveBalcony",
+        "Landed CaveBalcony",
+        "Reach takeoff CaveCut",
+        "Landed CaveCut",
+        "Reach takeoff CaveStep",
+        "Landed CaveStep",
+        "Reach takeoff CaveExit",
+        "Landed CaveExit",
+        "Reach takeoff Landing02",
+        "Landed Landing02",
+        "Section 2 credited in order",
+        "Reach takeoff PulseApproach",
+        "Landed PulseApproach",
+        "Reach takeoff PulseEntry",
+        "Landed PulseEntry",
+        "Reach takeoff Pulse01",
+        "Landed Pulse01",
+        "Reach takeoff Pulse02",
+        "Landed Pulse02",
+        "Reach takeoff Pulse03",
+        "Landed Pulse03",
+        "Reach takeoff PulseExit",
+        "Landed PulseExit",
+        "Reach takeoff Landing03",
+        "Landed Landing03",
+        "Section 3 credited in order",
+        "Reach takeoff ShuttleEntry",
+        "Landed ShuttleEntry",
+        "Reach takeoff CrystalShuttle",
+        "Landed CrystalShuttle",
+        "Reach takeoff ShuttleExit",
+        "Landed ShuttleExit",
+        "Reach takeoff Current01",
+        "Landed Current01",
+        "Reach takeoff Current02",
+        "Landed Current02",
+        "Reach takeoff Landing04",
+        "Landed Landing04",
+        "Section 4 credited in order",
+        "Reach takeoff Sun01",
+        "Landed Sun01",
+        "Reach takeoff DashReceiver",
+        "Dash approved across long gap",
+        "Landed DashReceiver",
+        "Reach takeoff Sun02",
+        "Landed Sun02",
+        "Reach takeoff Sun03",
+        "Landed Sun03",
+        "Reach takeoff Landing05",
+        "Landed Landing05",
+        "Section 5 credited in order",
+        "Visible goal spans the deck front edge",
+        "Final jump starts on the fifth landing",
+        "Observed forward crossing before award",
+        "Server observed all five stages at finish",
+        "Finish dash was approved and moving at dash speed",
+        "Finish counted while airborne above the outer stripe",
+        "Exactly one ranked finish reward",
+        "Base route completed without unexpected resets",
+        "All five sections required",
+        "Both skills used in complete run"
+      ],
+      "crossing": {
+        "halfWidth": 13,
+        "rootHeight": 8.626045227050781,
+        "floor": "Air",
+        "forwardSpeed": 52.000492095947266,
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "event": "finish_plane_crossing",
+        "x": 10.999687194824219,
+        "z": -846,
+        "sideOffset": 10.999687194824219,
+        "phase": "Racing",
+        "elapsed": 64.927,
+        "identity": "rush011-84bbb4ff18"
+      },
+      "finish": {
+        "time": 51.91542601585388,
+        "xp": 150,
+        "coins": 20,
+        "finishEffect": "none",
+        "personalBest": true,
+        "rank": 1
+      },
+      "server_finish": {
+        "rootHeight": 8.568397521972656,
+        "support": "Air",
+        "sideOffset": 11.061614036560059,
+        "depth": 0.1474609375,
+        "stage": 5
+      },
+      "finish_count": 1,
+      "unexpected_resets": 0,
+      "dash_approvals": 2,
+      "double_jump_approvals": 1,
+      "finish_hud": {
         "toastTextFits": true,
         "doubleLabel": "JUMP",
         "overlaps": [],
         "rects": {
           "balance": {
             "y": 10,
-            "x": 652,
+            "x": 474,
             "w": 148,
             "h": 54
           },
           "summaryClose": {
-            "y": 237,
-            "x": 507,
+            "y": 257,
+            "x": 418,
             "w": 44,
             "h": 44
           },
           "status": {
             "y": 10,
-            "x": 286,
+            "x": 197,
             "w": 240,
             "h": 52
           },
           "summaryOpen": {
-            "y": 292,
-            "x": 263,
+            "y": 312,
+            "x": 174,
             "w": 286,
             "h": 44
           },
@@ -547,8 +184,8 @@
             "h": 44
           },
           "summary": {
-            "y": 230,
-            "x": 251,
+            "y": 250,
+            "x": 162,
             "w": 310,
             "h": 116
           }
@@ -559,332 +196,311 @@
         "progressVisible": false,
         "rankVisible": false,
         "finish": {
-          "time": 53.01646304130554,
+          "time": 51.91542601585388,
           "xp": 150,
           "coins": 20,
           "finishEffect": "none",
           "personalBest": true,
           "rank": 1
         },
-        "identity": "rush011-28fdf3b6d8",
+        "identity": "rush011-84bbb4ff18",
         "root": [
           0,
           0,
-          812,
-          577
+          634,
+          617
         ],
         "outside": [],
-        "fingerprint": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
-        "dashLabel": "READY",
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "dashLabel": "2.4s",
         "summaryTitleFits": true,
         "actualFeedback": true,
         "summaryVisible": true,
-        "toastText": "Lloyd reached the finish! Final sprint: 30 seconds.",
+        "toastText": "Player reached the finish! Final sprint: 30 seconds.",
         "phase": "Results",
         "utilityVisible": false,
         "modalVisible": false,
         "rank": "1st"
+      },
+      "finish_cue": {
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "identity": "rush011-84bbb4ff18",
+        "passed": true,
+        "fitsGutter": true,
+        "finishMode": "AirDash",
+        "visibleAt080": false,
+        "summaryVisibleAt015": true,
+        "visibleAt015": true,
+        "reducedMotion": false
+      },
+      "source": {
+        "log": "0.748.0.7481526_20261122T095050Z_Studio_A29D4_last.log",
+        "sha256_at_collection": "c5d174f19fde9f9fbacf7df70d45d15d49a4cffa338e2b4cdd55dab74dc6276e",
+        "begin_line": 2425,
+        "begin_utc": "2026-11-22T09:51:23.004Z",
+        "complete_line": 2534,
+        "complete_utc": "2026-11-22T09:52:24.080Z"
       }
     },
-    {
-      "line": 2533,
-      "timestamp": "2026-11-01T14:47:56.599Z",
-      "marker": "RUSH_MINIMAL_RACE",
-      "data": {
+    "corner": {
+      "finish_payload_source": "same run's full Finish feedback, matched all surviving result fields",
+      "single_course": {
+        "seconds": 5,
+        "phaseLabel": "STARTING SOON",
+        "voteVisible": false,
+        "choices": 1,
+        "mapLabel": "CRYSTAL RUN",
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af"
+      },
+      "lobby_position": {
+        "drift": 0,
+        "title": "1st  NEW BEST!",
+        "phase": "Intermission",
+        "walked": 10.839495658874512,
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af"
+      },
+      "finish_mode": "Corner",
+      "checks": 87,
+      "check_names": [
+        "Fresh Studio profile has no test coins",
+        "Real Skills shop opens",
+        "Forward course has exact finish pad",
+        "Base skill levels for full traversal",
+        "Known finish test mode",
+        "Reach takeoff Moss01",
+        "Landed Moss01",
+        "Reach takeoff Moss02",
+        "Landed Moss02",
+        "Reach takeoff Moss03",
+        "Landed Moss03",
+        "Reach takeoff Moss04",
+        "Landed Moss04",
+        "Reach takeoff Moss05",
+        "Landed Moss05",
+        "Reach takeoff Moss06",
+        "Landed Moss06",
+        "Reach takeoff Landing01",
+        "Landed Landing01",
+        "Section 1 credited in order",
+        "Reach takeoff CaveApproach",
+        "Landed CaveApproach",
+        "Reach takeoff CrystalLedge",
+        "DoubleJump approved on cave ledge",
+        "Landed CrystalLedge",
+        "Reach takeoff CaveBalcony",
+        "Landed CaveBalcony",
+        "Reach takeoff CaveCut",
+        "Landed CaveCut",
+        "Reach takeoff CaveStep",
+        "Landed CaveStep",
+        "Reach takeoff CaveExit",
+        "Landed CaveExit",
+        "Reach takeoff Landing02",
+        "Landed Landing02",
+        "Section 2 credited in order",
+        "Reach takeoff PulseApproach",
+        "Landed PulseApproach",
+        "Reach takeoff PulseEntry",
+        "Landed PulseEntry",
+        "Reach takeoff Pulse01",
+        "Landed Pulse01",
+        "Reach takeoff Pulse02",
+        "Landed Pulse02",
+        "Reach takeoff Pulse03",
+        "Landed Pulse03",
+        "Reach takeoff PulseExit",
+        "Landed PulseExit",
+        "Reach takeoff Landing03",
+        "Landed Landing03",
+        "Section 3 credited in order",
+        "Reach takeoff ShuttleEntry",
+        "Landed ShuttleEntry",
+        "Reach takeoff CrystalShuttle",
+        "Landed CrystalShuttle",
+        "Reach takeoff ShuttleExit",
+        "Landed ShuttleExit",
+        "Reach takeoff Current01",
+        "Landed Current01",
+        "Reach takeoff Current02",
+        "Landed Current02",
+        "Reach takeoff Landing04",
+        "Landed Landing04",
+        "Section 4 credited in order",
+        "Reach takeoff Sun01",
+        "Landed Sun01",
+        "Reach takeoff DashReceiver",
+        "Dash approved across long gap",
+        "Landed DashReceiver",
+        "Reach takeoff Sun02",
+        "Landed Sun02",
+        "Reach takeoff Sun03",
+        "Landed Sun03",
+        "Reach takeoff Landing05",
+        "Landed Landing05",
+        "Section 5 credited in order",
+        "Visible goal spans the deck front edge",
+        "Final jump starts on the fifth landing",
+        "Approach is outside lane before the finish plane",
+        "Outside aerial crossing has no award",
+        "Observed forward crossing before award",
+        "Server observed all five stages at finish",
+        "Actual corner touchdown counted after outside crossing",
+        "Exactly one ranked finish reward",
+        "Base route completed without unexpected resets",
+        "All five sections required",
+        "Both skills used in complete run"
+      ],
+      "crossing": {
+        "halfWidth": 13,
+        "rootHeight": 14.317890167236328,
+        "floor": "Air",
+        "forwardSpeed": 16.566478729248047,
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "event": "finish_plane_crossing",
+        "x": 16.02060890197754,
+        "z": -846,
+        "sideOffset": 16.02060890197754,
+        "phase": "Racing",
+        "elapsed": 63.793,
+        "identity": "rush011-f50c0a52b2"
+      },
+      "finish": {
+        "time": 53.065001010894775,
+        "xp": 150,
+        "coins": 20,
+        "finishEffect": "none",
+        "personalBest": true,
+        "rank": 1
+      },
+      "server_finish": {
+        "rootHeight": 2.972766876220703,
+        "support": "FinishDeck/Walkable",
+        "sideOffset": 10.73478889465332,
+        "depth": 3.9283447265625,
+        "stage": 5
+      },
+      "finish_count": 1,
+      "unexpected_resets": 0,
+      "dash_approvals": 1,
+      "double_jump_approvals": 2,
+      "finish_hud": {
         "toastTextFits": true,
-        "doubleLabel": "JUMP",
+        "doubleLabel": "2.9s",
         "overlaps": [],
         "rects": {
-          "run": {
-            "y": 485,
-            "h": 20,
-            "w": 120,
-            "x": 346
-          },
-          "double": {
-            "y": 509,
-            "h": 56,
-            "w": 56,
-            "x": 410
-          },
           "balance": {
             "y": 10,
-            "h": 54,
+            "x": 474,
             "w": 148,
-            "x": 652
+            "h": 54
           },
-          "menu": {
-            "y": 10,
-            "h": 44,
-            "w": 104,
-            "x": 12
+          "summaryClose": {
+            "y": 257,
+            "x": 418,
+            "w": 44,
+            "h": 44
           },
           "status": {
             "y": 10,
-            "h": 52,
+            "x": 197,
             "w": 240,
-            "x": 286
-          },
-          "toast": {
-            "y": 72,
-            "h": 36,
-            "w": 360,
-            "x": 226
-          },
-          "skills": {
-            "y": 509,
-            "h": 56,
-            "w": 120,
-            "x": 346
-          },
-          "dash": {
-            "y": 509,
-            "h": 56,
-            "w": 56,
-            "x": 346
-          },
-          "reset": {
-            "y": 521,
-            "h": 44,
-            "w": 140,
-            "x": 12
-          }
-        },
-        "menuOpen": false,
-        "summaryTextFits": true,
-        "abilitiesVisible": true,
-        "progressVisible": false,
-        "rankVisible": false,
-        "phase": "Racing",
-        "outside": [],
-        "dashLabel": "READY",
-        "summaryTitleFits": true,
-        "summaryVisible": false,
-        "toastText": "SECTION 3   +3 COINS   +25 XP",
-        "root": [
-          0,
-          0,
-          812,
-          577
-        ],
-        "utilityVisible": false,
-        "modalVisible": false,
-        "rank": "1st"
-      }
-    },
-    {
-      "line": 2546,
-      "timestamp": "2026-11-01T14:48:28.614Z",
-      "marker": "RUSH_FINISH_PHONE",
-      "data": {
-        "toastTextFits": true,
-        "doubleLabel": "JUMP",
-        "overlaps": [],
-        "rects": {
-          "summaryClose": {
-            "y": 110,
-            "h": 44,
-            "w": 44,
-            "x": 476
-          },
-          "balance": {
-            "y": 10,
-            "h": 54,
-            "w": 148,
-            "x": 590
-          },
-          "menu": {
-            "y": 10,
-            "h": 44,
-            "w": 104,
-            "x": 12
+            "h": 52
           },
           "summaryOpen": {
-            "y": 165,
-            "h": 44,
-            "w": 137,
-            "x": 232
+            "y": 312,
+            "x": 174,
+            "w": 286,
+            "h": 44
           },
-          "status": {
+          "menu": {
             "y": 10,
-            "h": 52,
-            "w": 240,
-            "x": 255
-          },
-          "summaryWatch": {
-            "y": 165,
-            "h": 44,
-            "w": 137,
-            "x": 381
+            "x": 12,
+            "w": 104,
+            "h": 44
           },
           "summary": {
-            "y": 103,
-            "h": 116,
+            "y": 250,
+            "x": 162,
             "w": 310,
-            "x": 220
-          },
-          "nativeJump": {
-            "y": 233,
-            "h": 70,
-            "w": 70,
-            "x": 655
+            "h": 116
           }
         },
         "menuOpen": false,
         "summaryTextFits": true,
-        "preview": true,
         "abilitiesVisible": false,
         "progressVisible": false,
         "rankVisible": false,
-        "phase": "Racing",
-        "outside": [],
-        "dashLabel": "READY",
-        "summaryTitleFits": true,
-        "summaryVisible": true,
-        "toastText": "SECTION 3   +3 COINS   +25 XP",
+        "finish": {
+          "time": 53.065001010894775,
+          "xp": 150,
+          "coins": 20,
+          "finishEffect": "none",
+          "personalBest": true,
+          "rank": 1
+        },
+        "identity": "rush011-f50c0a52b2",
         "root": [
           0,
           0,
-          750,
-          323
+          634,
+          617
         ],
+        "outside": [],
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "dashLabel": "READY",
+        "summaryTitleFits": true,
+        "actualFeedback": true,
+        "summaryVisible": true,
+        "toastText": "Player reached the finish! Final sprint: 30 seconds.",
+        "phase": "Results",
         "utilityVisible": false,
         "modalVisible": false,
         "rank": "1st"
-      }
-    },
-    {
-      "line": 2552,
-      "timestamp": "2026-11-01T14:48:29.579Z",
-      "marker": "RUSH_FINISH_SMALL",
-      "data": {
-        "toastTextFits": true,
-        "doubleLabel": "JUMP",
-        "overlaps": [],
-        "rects": {
-          "summaryClose": {
-            "y": 135,
-            "h": 44,
-            "w": 44,
-            "x": 311.5
-          },
-          "balance": {
-            "y": 10,
-            "h": 54,
-            "w": 152,
-            "x": 311
-          },
-          "menu": {
-            "y": 10,
-            "h": 44,
-            "w": 88,
-            "x": 12
-          },
-          "summaryOpen": {
-            "y": 190,
-            "h": 44,
-            "w": 109.5,
-            "x": 122.5
-          },
-          "status": {
-            "y": 68,
-            "h": 52,
-            "w": 330,
-            "x": 72.5
-          },
-          "summaryWatch": {
-            "y": 190,
-            "h": 44,
-            "w": 109.5,
-            "x": 244
-          },
-          "summary": {
-            "y": 128,
-            "h": 116,
-            "w": 255,
-            "x": 110.5
-          },
-          "nativeJump": {
-            "y": 188,
-            "h": 70,
-            "w": 70,
-            "x": 380
-          }
-        },
-        "menuOpen": false,
-        "summaryTextFits": true,
-        "preview": true,
-        "abilitiesVisible": false,
-        "progressVisible": false,
-        "rankVisible": false,
-        "phase": "Racing",
-        "outside": [],
-        "dashLabel": "READY",
-        "summaryTitleFits": true,
-        "summaryVisible": true,
-        "toastText": "SECTION 3   +3 COINS   +25 XP",
-        "root": [
-          0,
-          0,
-          475,
-          278
-        ],
-        "utilityVisible": false,
-        "modalVisible": false,
-        "rank": "1st"
-      }
-    },
-    {
-      "line": 2580,
-      "timestamp": "2026-11-01T14:50:12.960Z",
-      "marker": "RUSH_FINISH_MENU",
-      "data": {
-        "toastTextFits": true,
-        "doubleLabel": "JUMP",
-        "overlaps": [],
-        "rects": {
-          "menu": {
-            "y": 10,
-            "h": 44,
-            "w": 88,
-            "x": 12
-          },
-          "nativeJump": {
-            "y": 188,
-            "h": 70,
-            "w": 70,
-            "x": 380
-          }
-        },
-        "menuOpen": true,
-        "summaryTextFits": true,
-        "abilitiesVisible": false,
-        "progressVisible": false,
-        "rankVisible": false,
-        "phase": "Racing",
-        "outside": [],
-        "dashLabel": "READY",
-        "summaryTitleFits": true,
-        "summaryVisible": false,
-        "toastText": "SECTION 3   +3 COINS   +25 XP",
-        "root": [
-          0,
-          0,
-          475,
-          278
-        ],
-        "utilityVisible": false,
-        "modalVisible": true,
-        "rank": "1st"
+      },
+      "finish_cue": {
+        "fingerprint": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+        "identity": "rush011-f50c0a52b2",
+        "passed": true,
+        "fitsGutter": true,
+        "finishMode": "Corner",
+        "visibleAt080": false,
+        "summaryVisibleAt015": true,
+        "visibleAt015": false,
+        "reducedMotion": true
+      },
+      "source": {
+        "log": "0.748.0.7481526_20261122T095448Z_Studio_BA683_last.log",
+        "sha256_at_collection": "f9c12b06695a1e86b3faa5e82d72cc5cabae18ab9f95a5d085dc9c91d93ffb69",
+        "begin_line": 2384,
+        "begin_utc": "2026-11-22T09:55:11.862Z",
+        "complete_line": 2506,
+        "complete_utc": "2026-11-22T09:56:14.144Z"
       }
     }
-  ],
-  "association_note": "Baseline and actual-finish events carry exact hash/identity. Other UI markers are bounded to the same latest log session. Phone/small preview cards reuse the actual recorded finish; they are not extra wins.",
+  },
+  "rule_checks": 122,
   "limits": [
-    "Single-player Studio automation; no 10-player or external human playtest claimed.",
-    "Phone and small previews measure Studio layouts, not physical-device touch/gamepad input.",
-    "Preview cards reuse a real finish while a later race is active; they do not validate another race win.",
-    "This UI/shorter-finish pass does not claim fresh native cooldown or purchase testing; current rules and migrations have separate source tests.",
-    "No live DataStore, disconnect/rejoin, publishing or live server availability verification."
-  ]
+    "Local, automated Studio runs. Physical device, multiplayer and live services were not tested."
+  ],
+  "time_limit_return": {
+    "finished": false,
+    "moved": 488.4683837890625,
+    "elapsed": 90.14535689353943,
+    "lobbyDistance": 5.946427345275879,
+    "isRacing": false,
+    "reason": "TimeUp"
+  },
+  "compact_card_preview": {
+    "view": [
+      0,
+      0,
+      475,
+      278
+    ],
+    "titleFits": true,
+    "visible": true,
+    "outside": [],
+    "overlaps": [],
+    "bodyFits": true
+  }
 }

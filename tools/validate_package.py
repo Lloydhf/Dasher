@@ -144,15 +144,20 @@ def validate(place: Path, compiler_arg: str | None) -> dict:
                   f"Mandatory landing {stage} is collidable and awards its own stage")
         finish = child(course, "Finish")
         pad = child(course, "FinishPad")
-        if finish is not None and pad is not None:
+        deck = child(child(child(course, "Course"), "FinishDeck"), "Walkable")
+        check(deck is not None and property_text(deck, "CanCollide") == "true" and child(deck, "CompletedStage") is None,
+              "Landing on the finish deck cannot supply a missing stage")
+        if finish is not None and pad is not None and deck is not None:
             fp, ps = coord(pad), coord(pad, "size")
             cp, cs = coord(finish), coord(finish, "size")
-            check(property_text(pad, "CanCollide", "true") == "true" and property_text(finish, "CanCollide", "false") == "false",
-                  "Finish uses solid pad and noncolliding goal volume")
-            check(abs(cp[0] - fp[0]) + cs[0] / 2 <= ps[0] / 2 + .001 and abs(cp[2] - fp[2]) + cs[2] / 2 <= ps[2] / 2 + .001,
-                  "Goal horizontal footprint stays inside FinishPad")
-            check(cp[1] - cs[1] / 2 <= fp[1] + ps[1] / 2 + 3 <= cp[1] + cs[1] / 2,
-                  "Standing standard-avatar root lies inside finish prism")
+            dp, ds = coord(deck), coord(deck, "size")
+            check(cp[0] == fp[0] == dp[0] and cs[0] == ps[0] == ds[0]
+                  and cp[2] == fp[2] + ps[2] / 2 == dp[2] + ds[2] / 2,
+                  "Stripe and crossing plane span the full front edge without protruding over the gap")
+            check(cp[1] - cs[1] / 2 == dp[1] + ds[1] / 2, "Crossing plane starts at the deck top")
+            decor = [n for n in course.iter("Item") if name(n) in {"FinishCheck", "FinishPillar", "FinishHeader", "FinishSign"}]
+            check(all(property_text(n, "CanCollide") == "false" and property_text(n, "CanQuery") == "false"
+                      for n in [finish, pad, *decor]), "Finish markings and arch never block a dash or register as ground")
 
     code = "\n".join(all_code)
     node_names = [name(node) for node in document.iter("Item")]
@@ -168,7 +173,7 @@ def validate(place: Path, compiler_arg: str | None) -> dict:
     config = (ROOT / "src/shared/Config.luau").read_text(encoding="utf-8")
     check(re.search(r'MapOrder\s*=\s*\{\s*[\"\']CrystalRun[\"\']\s*\}', config) is not None, "Config activates exactly CrystalRun")
     check(re.search(r'CourseVersion\s*=\s*11\b', config) is not None, "Records use course version 11")
-    check(re.search(r'Version\s*=\s*[\"\']0\.11\.2-rush[\"\']', config) is not None, "Release version is 0.11.2-rush")
+    check(re.search(r'Version\s*=\s*[\"\']0\.11\.4-rush[\"\']', config) is not None, "Release version is 0.11.4-rush")
     check(re.search(r'DoubleJumpCooldown\s*=\s*4\b', config) is not None, "Double Jump recovery is four seconds")
     check(not re.search(r'\bUpdraft(?:Speed|Cooldown|Duration|Power)\s*=', config), "No active Updraft tuning")
 

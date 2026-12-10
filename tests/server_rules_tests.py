@@ -29,7 +29,7 @@ for rel,name in [('src/shared/SkillRules.luau','SkillRules'),('src/shared/Config
  text+='\nlocal '+name+'=(function()\n'+source+'\nend)()\n'
  if name=='SkillRules':text+='exports.SkillRules=SkillRules\n'
 text+=r'''
-check(Config.Version=='0.11.2-rush' and Config.CourseVersion==11 and #Config.MapOrder==1 and Config.MapOrder[1]=='CrystalRun','New course version and single pilot')
+check(Config.Version=='0.11.4-rush' and Config.CourseVersion==11 and #Config.MapOrder==1 and Config.MapOrder[1]=='CrystalRun','New course version and single pilot')
 check(Config.RoundDuration==90 and Config.Countdown==3,'Short real round timing')
 local base=SkillRules.Stats({})
 check(base.dashCooldown==Config.DashCooldown and base.dashSpeed==Config.DashSpeed and base.dashDuration==Config.DashDuration and base.doubleJumpSpeed==Config.DoubleJumpSpeed and base.doubleJumpCooldown==Config.DoubleJumpCooldown,'Map physics and skill base tuning agree')
@@ -39,6 +39,18 @@ for _,previous in {false,'CrystalRun'} do
  check(#choices==1 and choices[1]=='CrystalRun','Single map options remain finite')
  check(RoundRules.Resolve(choices,{},random)=='CrystalRun','Single map resolves with no votes')
 end
+-- One finisher/forfeiter must not send the other racers back to the lobby.
+local field={}
+for i=1,10 do field[i]={finished=i<=8,forfeited=i==9} end
+local function connected(_) return true end
+local ended,reason,entrants,unfinished=RoundRules.RaceStatus(field,connected,35,50)
+check(not ended and entrants==10 and unfinished==1,"Nine completed or forfeited leave the final runner racing")
+field[10].finished=true
+ended,reason=RoundRules.RaceStatus(field,connected,35,50)
+check(ended and reason=="AllFinished","Round ends when the last connected runner finishes")
+field[10].finished=false
+ended,reason=RoundRules.RaceStatus(field,connected,0,90)
+check(ended and reason=="TimeUp","Timer returns a field with an unfinished racer to results")
 for d=0,3 do for j=0,3 do
  local stats=SkillRules.Stats({Dash=d,DoubleJump=j})
  check(math.abs(stats.dashCooldown-(3-.1*d))<.00001 and stats.doubleJumpSpeed==52+j and stats.doubleJumpCooldown==4,'Bounded stat pair '..d..'/'..j)
@@ -72,8 +84,23 @@ check(SkillRules.CanDoubleJump(false,false,103.9,104,35,2,attemptedAt,4),'Reject
 check(SkillRules.NextStage(0,5,5)==0 and SkillRules.NextStage(1,3,5)==1,'Cannot skip sections')
 check(SkillRules.NextStage(2,2,5)==2 and SkillRules.NextStage(2,3,5)==3,'Only next milestone advances')
 check(SkillRules.NextStage(2,0/0,5)==2 and SkillRules.NextStage(2,3.5,5)==2,'Malformed progress rejected')
-check(not TowerRules.FinishContact(0,0,0,10,7,4,false),'Passing through finish in air is not a finish')
-check(not TowerRules.FinishContact(6,0,0,10,7,4,true),'Standing outside goal is not a finish')
+local function crosses(x1,y1,z1,x2,y2,z2,approachSide)
+ return TowerRules.CrossedFinishLine({X=x1,Y=y1,Z=z1},{X=x2,Y=y2,Z=z2},approachSide or 1,9,.1)
+end
+check(crosses(0,3,1,0,3,-1),'Walking through the stripe finishes')
+check(crosses(-2,12,8,2,14,-8),'Air dash skipping the entire old volume finishes')
+check(crosses(0,24,5,0,25,-4),'Double jump above the finish arch counts')
+check(crosses(0,3,4,0,3,0),'Arriving exactly on the line counts')
+check(crosses(9,4,2,9,5,-2),'Marked edge included')
+check(not crosses(0,5,4,0,5,.01),'Before the line does not finish')
+check(not crosses(0,4,-2,0,4,2),'Backward crossing does not finish')
+check(not crosses(0,4,-2,0,4,-3),'Standing beyond the stripe is not a crossing')
+check(not crosses(0,-2,5,0,-2,-5),'Passing under the course does not finish')
+check(not crosses(10,5,4,10,6,-4),'Passing beside the stripe does not finish')
+check(crosses(5,5,2,12,5,-2),'Diagonal dash uses its actual intersection')
+check(not crosses(12,5,1,0,5,-6),'Ending inside the lane after missing the gate does not finish')
+check(crosses(1,4,-2,1,4,2,-1),'Gate facing the other direction is supported')
+
 
 local player={UserId=77};local p=ProfileStore.new(Config);local data,status=p:Load(player)
 check(status=='session' and writes==0 and not p:Save(player,false),'Studio never writes live store')

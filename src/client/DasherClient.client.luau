@@ -87,7 +87,11 @@ end
 local function wrap(item) item.TextWrapped=true item.TextTruncate=Enum.TextTruncate.None return item end
 local function timeText(seconds,precise)
  seconds=math.max(0,tonumber(seconds) or 0)
- return precise and string.format("%02d:%05.2f",math.floor(seconds/60),seconds%60) or string.format("%02d:%02d",math.floor(seconds/60),math.floor(seconds%60))
+ if precise then
+  local centiseconds=math.round(seconds*100)
+  return string.format("%02d:%02d.%02d",math.floor(centiseconds/6000),math.floor(centiseconds/100)%60,centiseconds%100)
+ end
+ return string.format("%02d:%02d",math.floor(seconds/60),math.floor(seconds)%60)
 end
 local function coinText(amount)
  local value=tostring(math.floor(tonumber(amount) or 0)):reverse():gsub("(%d%d%d)","%1,"):reverse()
@@ -242,6 +246,32 @@ end
 local audioGroup=make("SoundGroup",SoundService,{Name="DasherLocalAudio",Volume=1})
 local liftSound=make("Sound",SoundService,{Name="DasherSkillSound",SoundId="rbxasset://sounds/action_jump.mp3",Volume=0.18,PlaybackSpeed=1.75,SoundGroup=audioGroup})
 local finishSound=make("Sound",SoundService,{Name="DasherFinish",SoundId="rbxasset://sounds/volume_slider.ogg",Volume=0.3,PlaybackSpeed=1.1,SoundGroup=audioGroup})
+do
+ -- Sweep a small checkered flag through the gutter between the result and its buttons.
+ local ribbon=make("Frame",ui.result,{Name="FinishRibbon",Position=UDim2.fromOffset(12,55),Size=UDim2.new(1,-24,0,6),BackgroundTransparency=1,ClipsDescendants=true,Visible=false})
+ local flag=make("Frame",ribbon,{Name="Checkers",Size=UDim2.fromOffset(36,6),BackgroundTransparency=1})
+ for column=0,11 do
+  for row=0,1 do
+   local color=(column+row)%2==0 and C.ink or C.coin
+   make("Frame",flag,{Size=UDim2.fromOffset(3,3),Position=UDim2.fromOffset(column*3,row*3),BackgroundColor3=color,BorderSizePixel=0})
+  end
+ end
+ local sweep=TweenService:Create(flag,TweenInfo.new(.55,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Position=UDim2.fromScale(1,0)})
+ local lastCelebratedRound=nil
+ function ui.playFinishCue()
+  if lastCelebratedRound==snapshot.roundId then return end
+  lastCelebratedRound=snapshot.roundId
+  if not muted then finishSound:Play() end
+  if reducedMotion or not ui.result.Visible then return end
+  flag.Position=UDim2.fromOffset(-36,0)
+  ribbon.Visible=true
+  sweep:Play()
+ end
+ sweep.Completed:Connect(function() ribbon.Visible=false end)
+ ui.result:GetPropertyChangedSignal("Visible"):Connect(function()
+  if not ui.result.Visible then sweep:Cancel() ribbon.Visible=false end
+ end)
+end
 -- Conversations stay local: a choice can open a page, never award coins/items.
 do
  ui.dialogue=make("Frame",root,{Name="NPCConversation",Size=UDim2.fromOffset(620,242),Position=UDim2.new(.5,-310,1,-260),BackgroundColor3=C.panel,BorderSizePixel=0,ZIndex=45,Visible=false})
@@ -464,7 +494,8 @@ local function showFinishCard(result)
  if type(result)~="table" then return end
  ui.result.Visible=not menuOpen and not dialogue.active and not startup.active
  if ui.result.Visible then toastSerial+=1 ui.toast.Visible=false end
- ui.resultTitle.Text=result.rank and (ordinal(result.rank).."  FINISHED!") or "FINISHED!"
+ local caption=result.personalBest and "NEW BEST!" or "FINISHED!"
+ ui.resultTitle.Text=result.rank and (ordinal(result.rank).."  "..caption) or caption
  ui.resultTitle.TextColor3=C.gold
  ui.resultText.Text=timeText(result.time,true).."   /   +"..coinText(result.coins).." COINS"
  ui.resultWatch.Visible=snapshot.phase=="Racing"
@@ -1003,7 +1034,12 @@ local function layoutVoteChoice(entry,compact)
  entry.count.TextSize=compact and 12 or 13
 end
 renderVotes=function()
- local options=snapshot.voteOptions or {} local changed=#voteButtons~=#options
+ local options=snapshot.voteOptions or {}
+ if #options<2 then
+  if #voteButtons>0 then ui.voteChoices:ClearAllChildren() voteButtons={} end
+  return
+ end
+ local changed=#voteButtons~=#options
  if not changed then for i,option in ipairs(options) do if voteButtons[i].id~=option.id then changed=true break end end end
  if changed then
   for _,item in ipairs(ui.voteChoices:GetChildren()) do item:Destroy() end voteButtons={}
@@ -1635,8 +1671,8 @@ table.insert(connections,Feedback.OnClientEvent:Connect(function(kind,message,ex
  elseif kind=="Finish" then
   cancelResetHold()
   lastFinished=type(extra)=="table" and extra or nil
-  if not muted then finishSound:Play() end
   showFinishCard(lastFinished)
+  ui.playFinishCue()
   if not lastFinished then showToast(message,C.gold,4) end
  elseif kind=="Error" then showToast(message,C.red)
  elseif kind=="Purchase" or kind=="Upgrade" then showToast(message,C.gold)
@@ -1751,8 +1787,17 @@ local function updateSnapshot(nextSnapshot)
  if snapshot.phase=="Racing" and snapshot.spectating and not spectateTarget and not spectatorExitPending then setSpectate(0)
  elseif not snapshot.spectating then spectatorExitPending=false if previousSpectating then restoreCamera() end end
  local map=Config.Maps[snapshot.mapId]
- ui.map.Text=snapshot.mapName or (map and map.name) or "DASHER" ui.accent.BackgroundColor3=map and map.accent or C.cyan
- ui.phase.Text=({Waiting="WELCOME",Intermission="PICK A MAP",Countdown="ON YOUR MARK",Racing="RACE IN PROGRESS",Results="ROUND COMPLETE"})[snapshot.phase] or "DASHER"
+ local title=snapshot.mapName or (map and map.name) or "DASHER"
+ local subtitle=({Waiting="WELCOME",Countdown="ON YOUR MARK",Racing="RACE IN PROGRESS",Results="ROUND COMPLETE"})[snapshot.phase] or "DASHER"
+ if snapshot.phase=="Intermission" then
+  local options=snapshot.voteOptions or {}
+  local upcoming=#options==1 and options[1] or nil
+  map=upcoming and Config.Maps[upcoming.id] or nil
+  title=upcoming and (upcoming.name or (map and map.name) or upcoming.id) or "NEXT COURSE"
+  subtitle=#options>1 and "PICK A MAP" or "STARTING SOON"
+ end
+ ui.map.Text=title ui.accent.BackgroundColor3=map and map.accent or C.cyan
+ ui.phase.Text=subtitle
  ui.coins.Text=coinText(snapshot.coins).." C"
  local p=snapshot.progression or {}
  ui.level.Text=snapshot.saveStatus=="error" and "SAVE ERROR" or (snapshot.saveStatus=="loading" and "LOADING" or ((ui.compact and "LV. " or "LEVEL ")..tostring(p.level or 1)))
@@ -2056,7 +2101,7 @@ RunService:BindToRenderStep("DasherPresentation",Enum.RenderPriority.Camera.Valu
  ui.resetTitle.TextColor3=resetHold.active and C.gold or C.muted
  ui.resetKey.TextColor3=resetHold.active and C.gold or C.muted
  ui.resetHint.Visible=restartButton.Visible and resetHold.active~=nil and not resetHold.triggered
- ui.vote.Visible=phase=="Intermission" and not startup.active and snapshot.ready==true and #(snapshot.voteOptions or {})>0 and not menuOpen and not cinematic and not dialogue.active
+ ui.vote.Visible=phase=="Intermission" and not startup.active and snapshot.ready==true and #(snapshot.voteOptions or {})>1 and not menuOpen and not cinematic and not dialogue.active
  ui.spectator.Visible=spectateTarget~=nil and not menuOpen
  rankButton.Visible=false
  -- In a short landscape intermission the voting panel owns the middle row;

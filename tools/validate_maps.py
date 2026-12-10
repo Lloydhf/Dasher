@@ -91,10 +91,10 @@ def validate():
     check(abs(finish[0]-final['x'])+pad_size[0]/2<=final['width']/2
           and abs(finish[2]-final['z'])+pad_size[2]/2<=final['depth']/2,
           'Exact finish pad is fully supported by the finish deck')
-    check(3<=final['z']+final['depth']/2-finish[2]<=6,
-          'Finish line is close to the deck arrival edge')
-    check(data['finish_size'][0]<=pad_size[0] and data['finish_size'][2]<=pad_size[2],
-          'Finish trigger does not extend beyond the visible pad')
+    check(data['finish'][2]==finish[2]+pad_size[2]/2==final['z']+final['depth']/2,
+          'Finish plane and painted stripe start exactly at the arrival edge')
+    check(data['finish_size'][0]==pad_size[0]==final['width'] and data['finish_surface']==final['top'],
+          'Every lane crosses the stripe at the deck surface')
     check(all(p['completed_stage']==0 for p in route[:5]),'Warmup cannot grant future progress')
     check(sum(e['mode']=='double' for e in data['transitions'])==1,'Only one required DoubleJump edge; four-second cooldown cannot block the route')
     metrics=dict(checks=len(checks),passed=sum(c['passed'] for c in checks),failed=0,

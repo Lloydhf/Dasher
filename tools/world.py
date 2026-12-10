@@ -47,7 +47,9 @@ def slab(course,p,t):
     if p.get('motion')=='Shuttle':base=t['moving']
     if p['kind']=='landing':base=t['landing']
     walk=part(model,'Walkable',(x,y-.75,z),(w,1.5,d),base,collide=True,material='concrete')
-    value(walk,'IntValue','CompletedStage',p['completed_stage'])
+    # The finish can consume a completed run, never supply a missing milestone.
+    if p['kind']!='finish':
+        value(walk,'IntValue','CompletedStage',p['completed_stage'])
     part(model,'StoneCore',(x,y-2.1,z),(w*.82,1.5,d*.85),t['base'],material='concrete')
     for side in (-1,1):
         part(model,'SideTrim',(x+side*(w/2-.2),y+.025,z),(.16,.05,d-.7),t['accent'])
@@ -104,15 +106,25 @@ def build_course(data):
     part(root,'Start',(0,start['top']+3.5,start['z']+2),(4,1,4),t['accent'],transparency=1)
     for i,(x,z) in enumerate(((x,z) for z in (-4,4) for x in (-10,-5,0,5,10)),1):
         part(root,'Start%02d'%i,(x,start['top']+3.5,start['z']+2+z),(1,1,1),t['accent'],transparency=1)
-    # The real finish stays fully on its deck, four studs past the arrival edge.
-    final=route[-1];fy=final['top']+.2;fz=final['z']+final['depth']/2-4
-    part(root,'FinishPad',(0,fy-.1,fz),(18,.2,5),t['accent'],collide=True)
-    part(root,'Finish',(0,fy+3.5,fz),(17,7,4),t['accent'],transparency=1,touch=True)
-    for x in (-10,10):part(props,'FinishPillar',(x,fy+5,fz),(.8,10,.8),t['surface'])
-    part(props,'FinishHeader',(0,fy+10,fz),(21,.8,.8),t['accent'])
-    sign(props,'FinishSign','FINISH',(0,fy+10,fz+.55),(15,2.2,.2),bg=t['base'],fg=t['surface'],title=True)
-    for x in range(-4,5):
-        for z in (-1,1):part(props,'FinishCheck',(x*2,fy+.025,fz+z),(1.95,.05,1.95),t['surface'] if (x+z)%2 else t['base'])
+    # The stripe starts at the entrance plane. Only the original deck supports players.
+    final=route[-1]
+    fx,fy,width=final['x'],final['top'],final['width']
+    fz=final['z']+final['depth']/2
+    finish_size=(width,7,.05)
+    paint_size=(width,.04,4)
+    part(root,'Finish',(fx,fy+3.5,fz),finish_size,t['accent'],transparency=1)
+    part(root,'FinishPad',(fx,fy+.08,fz-2),paint_size,t['accent'])
+    columns=max(1,round(width/2))
+    tile_width=width/columns
+    for col in range(columns):
+        x=fx-width/2+(col+.5)*tile_width
+        for row in range(2):
+            color=t['surface'] if (col+row)%2 else t['base']
+            part(props,'FinishCheck',(x,fy+.11,fz-1-row*2),(tile_width-.04,.02,1.96),color)
+    for side in (-1,1):
+        part(props,'FinishPillar',(fx+side*(width/2-.4),fy+5,fz-.4),(.8,10,.8),t['surface'])
+    part(props,'FinishHeader',(fx,fy+10,fz-.4),(width,.8,.8),t['accent'])
+    sign(props,'FinishSign','FINISH',(fx,fy+10,fz+.11),(15,2.2,.2),bg=t['base'],fg=t['surface'],title=True)
     # One broad launch portal introduces the destination before the route forks.
     arch(props,'MossGate',-315,44,22,26,t)
     sign(props,'RaceTitle','CRYSTAL RUN',(0,53,-315),(24,3,.3),bg=t['base'],fg=t['accent'],title=True)
@@ -174,8 +186,8 @@ def build_course(data):
         chain=[by_name[n] for n in branch['chain']]
         branch['transitions']=[transition(a,b) for a,b in zip(chain,chain[1:])]
     data.update(primary=route,transitions=edges,gates=gate_records,colliders=colliders,obstacles=obstacles,
-        start=(0,start['top']+3.5,start['z']+2),finish=(0,fy+3.5,fz),finish_surface=fy,
-        finish_walk_target=(0,fy,fz),finish_size=(17,7,4),finish_pad_size=(18,.2,5),finish_yaw=0,
+        start=(0,start['top']+3.5,start['z']+2),finish=(fx,fy+3.5,fz),finish_surface=fy,
+        finish_walk_target=(fx,fy,fz-2),finish_size=finish_size,finish_pad_size=paint_size,finish_yaw=0,
         bounds=dict(center=bounds_center,size=bounds_size),course_length_studs=route_length,
         route_length_studs=route_length,course_height_studs=4,
         movers=[p for p in surfaces if p.get('motion')=='Shuttle'],

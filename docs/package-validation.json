@@ -1,18 +1,18 @@
 {
   "passed": true,
-  "checks": 73,
+  "checks": 74,
   "failed": [],
   "place": {
     "file": "Dasher.rbxlx",
-    "bytes": 1682622,
-    "sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c"
+    "bytes": 1696566,
+    "sha256": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af"
   },
   "scripts": [
     {
       "file": "src/client/DasherClient.client.luau",
-      "raw_sha256": "49daca279b5573524807f6e73a93b7a115926b432319f79c61227ca8ae36277c",
-      "canonical_sha256": "e852458d546a98aafb4abc4252f318c43210603b98f77337caacb1c159272469",
-      "embedded_sha256": "e852458d546a98aafb4abc4252f318c43210603b98f77337caacb1c159272469",
+      "raw_sha256": "07d447ad315c34a9d648c1b73f9c28429060f5571c763f62e372a1b6d46c1c9c",
+      "canonical_sha256": "3a008273926e43fafbe8dda60adfa9733e1208fe6c4bbe4210f140e083f43da4",
+      "embedded_sha256": "3a008273926e43fafbe8dda60adfa9733e1208fe6c4bbe4210f140e083f43da4",
       "line_endings_normalized": true
     },
     {
@@ -24,9 +24,9 @@
     },
     {
       "file": "src/server/DasherServer.server.luau",
-      "raw_sha256": "f430793c6a44fad63f55484feed02748b75a690a24792f08499a4aa1b88d3a7a",
-      "canonical_sha256": "bb97947b8e540d2d6445e8b1acb084eae1f37c98d576e725322bfa63f60f8eb1",
-      "embedded_sha256": "bb97947b8e540d2d6445e8b1acb084eae1f37c98d576e725322bfa63f60f8eb1",
+      "raw_sha256": "d374c86ea709a713b7bae8e268ca6fa7e9d9d3dfeeee86bbf331b2cdb85543a2",
+      "canonical_sha256": "7462074c9442211e7462ae00205b211b61457759cf073a079749319a9a80369a",
+      "embedded_sha256": "7462074c9442211e7462ae00205b211b61457759cf073a079749319a9a80369a",
       "line_endings_normalized": true
     },
     {
@@ -45,9 +45,9 @@
     },
     {
       "file": "src/server/TowerRules.luau",
-      "raw_sha256": "25db7418cc6364cb36493cf52435a5a27a4ff1afb2522325b3b508b1d3bf435a",
-      "canonical_sha256": "431be06d7f2cefe607f2141104daa8a86d0026990dffef383cdfc9304094e3f3",
-      "embedded_sha256": "431be06d7f2cefe607f2141104daa8a86d0026990dffef383cdfc9304094e3f3",
+      "raw_sha256": "567590f4b1bbf494fa902264fcb71568d6ee33cd4f779ce782ff2373a93e9de4",
+      "canonical_sha256": "730e746886efc45d3ba1ff3a8c6a235449b16682fcc7ecd982273a7aaf823fd2",
+      "embedded_sha256": "730e746886efc45d3ba1ff3a8c6a235449b16682fcc7ecd982273a7aaf823fd2",
       "line_endings_normalized": true
     },
     {
@@ -59,9 +59,9 @@
     },
     {
       "file": "src/shared/Config.luau",
-      "raw_sha256": "9dfedfecabfcc0f2a43820aaa26accfee6395a0c64567b5bdb08f5dfe705ce11",
-      "canonical_sha256": "a0db5da628f00efade80a1cc9158f07973608c8993e58511f0ce6836972dee0c",
-      "embedded_sha256": "a0db5da628f00efade80a1cc9158f07973608c8993e58511f0ce6836972dee0c",
+      "raw_sha256": "1d3d222b2e626ea8bc14feb76027555e63630c1396b219b126391d4ef472466a",
+      "canonical_sha256": "16f6f33c7ef6c724ad12fc98c6ef1d1269ff9e58cc051a28f186371f576c245d",
+      "embedded_sha256": "16f6f33c7ef6c724ad12fc98c6ef1d1269ff9e58cc051a28f186371f576c245d",
       "line_endings_normalized": true
     },
     {

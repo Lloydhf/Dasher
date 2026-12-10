@@ -533,11 +533,11 @@
       "passed": true
     },
     {
-      "name": "Finish line is close to the deck arrival edge",
+      "name": "Finish plane and painted stripe start exactly at the arrival edge",
       "passed": true
     },
     {
-      "name": "Finish trigger does not extend beyond the visible pad",
+      "name": "Every lane crosses the stripe at the deck surface",
       "passed": true
     },
     {

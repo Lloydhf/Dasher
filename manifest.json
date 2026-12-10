@@ -1,6 +1,6 @@
 {
-  "version": "0.11.2-rush",
-  "place_sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
+  "version": "0.11.4-rush",
+  "place_sha256": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
   "files": {
     ".gitattributes": {
       "sha256": "ac141e4e666d156a7a8bca291de0a4fb0f4035ad40ed6bab7de616c14ec0920a",
@@ -35,72 +35,72 @@
       "bytes": 1045
     },
     "assets/screenshots/README.md": {
-      "sha256": "20773a1ecce6a4e4f28511d6d04c2435a200ddca1fb6991282b2c808899d4aa2",
-      "bytes": 565
+      "sha256": "7d7e81fda938de8fa7c1f0c63c5a149a57c3835e04a77a57a5354cd4d2e5e8f7",
+      "bytes": 788
     },
     "assets/screenshots/welcome.png": {
       "sha256": "09b7d16233e43259d0207cd13cc8d05f7a798985efcec1bd438662b3a0428ffa",
       "bytes": 237587
     },
     "BASLA.md": {
-      "sha256": "b4eee3e1efa025d045d146e6d290d78f16865fb0d85584a1717090e79b49d755",
-      "bytes": 5336
+      "sha256": "fcc1c344a2a256ab17e8e3d66a1503070cc51fc9169f6e051091bb03677b33cc",
+      "bytes": 5919
     },
     "Dasher.rbxlx": {
-      "sha256": "fdbd6571df63d4caf18017f65f92a969ddf5e53ddbdce87789fb11e881b10c4c",
-      "bytes": 1682622
+      "sha256": "ecf011de63c6d76c7e00f996af80553cc61f8b33b03c78fbdf4b4c3b959186af",
+      "bytes": 1696566
     },
     "docs/DESIGN.md": {
-      "sha256": "1cabc0a52eeb36d591d8506fc54688e08f3abdc2da90eac5592bac7c27a8cb10",
-      "bytes": 1571
+      "sha256": "9ba0be2ed4c3b7dbe650ad23641f52e53440125c8c8fb2683325f93ba8428e09",
+      "bytes": 2360
     },
     "docs/map-metrics.json": {
-      "sha256": "cc342d7c5169ee7e0db240237bcf86c800147f4006d0113b8e161c09ce47768c",
+      "sha256": "6bdb751a793eda0073eb69b71e62a7e3db978bef3f6f88076f714e85cfa7589e",
       "bytes": 62744
     },
     "docs/map-validation.json": {
-      "sha256": "f57a24d7b4b11196b5cd50f575f9ff6bb5aafa68376fc70abe22231144e969c8",
-      "bytes": 13688
+      "sha256": "912a6d910b5fc3a68eb097b83b11aef424bbea41c17579424f0978d6e87ed5ae",
+      "bytes": 13704
     },
     "docs/native-validation.json": {
-      "sha256": "dfcfd93ec0649191da0e77efc18585fddf158e8ceb6b4e52e6e7adf9e349d882",
-      "bytes": 23386
+      "sha256": "898a60a55e4e9851620f69d42a364aeede0898338bc0d97e9abb4634f65b9240",
+      "bytes": 15961
     },
     "docs/package-validation.json": {
-      "sha256": "c79fd34633434b8cbcbbd8f264dffca34496aca0bb83663c1ddd2515603b7086",
+      "sha256": "b6116c082b71fac396ca8035b9d921f3f902ebe875266167e97b74035689dbc8",
       "bytes": 4969
     },
     "docs/PORTFOLIO.md": {
-      "sha256": "7cde464b956d01f09193d3fafd26258461980911ea5c53bf7b01944710535de5",
-      "bytes": 4096
+      "sha256": "6285939fbfb88324e99509bdcc8a45b4f2e3a65f3820e133e24ff62be8362c74",
+      "bytes": 5434
     },
     "docs/PUBLICATION-VERIFICATION.json": {
-      "sha256": "27f4ee249d8b6181f6db63c9b87db93d9ada36bffc0d4f52555839e89d4a3746",
-      "bytes": 3057
+      "sha256": "7f025ebcd8810bb77fd1c21a44109c3fd54c34858fb0cee6a60b0f362001688f",
+      "bytes": 5042
     },
     "docs/server-rules-results.json": {
-      "sha256": "d647f0e4e410a913b69c31eb7cacbdadb245c9d4a6591b3a4ca34e406d005a11",
-      "bytes": 5588
+      "sha256": "6c43226ee6eb7ea111f9fe12c260c3ffdebe568c4541edc919b1616bb029bec1",
+      "bytes": 6282
     },
     "docs/TESTING.md": {
-      "sha256": "82b2c513941ecbadf4dd69c9d33a1ab9b689d80110023dfdcd159e8dd859bf9f",
-      "bytes": 3006
+      "sha256": "ba16046441081ac178d357013572054d6d7ec86f3595ffbab82391ceb7dbb227",
+      "bytes": 4548
     },
     "README.md": {
-      "sha256": "6ad35788776f634b1005df715c5373a3e0408950ffc98733beb76b0c94e9987f",
-      "bytes": 5173
+      "sha256": "b67bb65393e690be1b458c94fea467aaba683304bfaf98aa72161411d8771fbc",
+      "bytes": 5686
     },
     "src/client/DasherClient.client.luau": {
-      "sha256": "49daca279b5573524807f6e73a93b7a115926b432319f79c61227ca8ae36277c",
-      "bytes": 157658
+      "sha256": "07d447ad315c34a9d648c1b73f9c28429060f5571c763f62e372a1b6d46c1c9c",
+      "bytes": 159622
     },
     "src/server/CourseMotion.luau": {
       "sha256": "e30bc5e8b1615399ca009d33995c25a3bdaf68c63ed18f69ce055dfe344b2ff3",
       "bytes": 6739
     },
     "src/server/DasherServer.server.luau": {
-      "sha256": "f430793c6a44fad63f55484feed02748b75a690a24792f08499a4aa1b88d3a7a",
-      "bytes": 46785
+      "sha256": "d374c86ea709a713b7bae8e268ca6fa7e9d9d3dfeeee86bbf331b2cdb85543a2",
+      "bytes": 47499
     },
     "src/server/ProfileStore.luau": {
       "sha256": "3529abc2bb80431aa1315c87263fd9ba5ceec217a956674bad0b2aa3ac22826c",
@@ -111,16 +111,16 @@
       "bytes": 2132
     },
     "src/server/TowerRules.luau": {
-      "sha256": "25db7418cc6364cb36493cf52435a5a27a4ff1afb2522325b3b508b1d3bf435a",
-      "bytes": 1990
+      "sha256": "567590f4b1bbf494fa902264fcb71568d6ee33cd4f779ce782ff2373a93e9de4",
+      "bytes": 2213
     },
     "src/server/WeeklyLeaderboard.luau": {
       "sha256": "98f9fa92aa6ac011e41701150ff05e596eb93ec465f58c60ad3cfdd58a67bc86",
       "bytes": 4124
     },
     "src/shared/Config.luau": {
-      "sha256": "9dfedfecabfcc0f2a43820aaa26accfee6395a0c64567b5bdb08f5dfe705ce11",
-      "bytes": 5199
+      "sha256": "1d3d222b2e626ea8bc14feb76027555e63630c1396b219b126391d4ef472466a",
+      "bytes": 5233
     },
     "src/shared/ResetHold.luau": {
       "sha256": "ef2cb95662dd9273552644cba3490ed49a1b87bb962d7eee9567e3995fa27900",
@@ -135,12 +135,12 @@
       "bytes": 3077
     },
     "tests/README.md": {
-      "sha256": "4e094da0527dbb913263be12e94a08385dbc6cffa71ffd83252c379813fbb9ef",
-      "bytes": 1001
+      "sha256": "1febcc097d8e9906595e7992f472ad9ceb75f802bf840aa2548f06445b968ea9",
+      "bytes": 1235
     },
     "tests/server_rules_tests.py": {
-      "sha256": "f09c72ad5131c615a9274f60d6db3dabb6988e8cb88252d09e975e6a5c569dfd",
-      "bytes": 16571
+      "sha256": "3abb476f99b87030de5433d14058179118603829aa9f17c0693994e14f68f857",
+      "bytes": 18262
     },
     "tools/build.py": {
       "sha256": "59297de1f26d0ad771cba030a9802793d3a6ec864ffdc79f55b2308877d4c436",
@@ -175,19 +175,20 @@
       "bytes": 867
     },
     "tools/validate_maps.py": {
-      "sha256": "1bd3f9b39cd23f5b72ff2841b7da8219c71df3da836a6114f05299f27b8b61fe",
-      "bytes": 7611
+      "sha256": "ce07970733d704d17cc1644da6a69c3d40c383c5d5b97c7cf17844cd571403a2",
+      "bytes": 7672
     },
     "tools/validate_package.py": {
-      "sha256": "0e7a86f75ac7c7bf36bd6e36afd95fc606217eefea9fa9d42164dcbc555b4802",
-      "bytes": 12253
+      "sha256": "c1cbda08b92bab18bc6e8fa161af278f5efac70cec78e7413af4ca3d8536e222",
+      "bytes": 12752
     },
     "tools/world.py": {
-      "sha256": "f98515e3fcc6fe4bfe59d751a5fa92916fc3a5f83c775a416dffc2cc60bdf99a",
-      "bytes": 11311
+      "sha256": "449da8b54ae8daeaf5d8107b2284bab4588fdc50960548017aae25838309fa42",
+      "bytes": 11727
     }
   },
-  "source_and_delivery_byte_identical": true,
+  "canonical_game_source_byte_identical": true,
+  "canonical_source_and_desktop_byte_identical": true,
   "published": false,
-  "note": "GitHub packaging includes current docs/tests/screenshots; no Roblox deployment is performed."
+  "note": "The game source and place match the local delivery. GitHub packaging adds documentation/tests and anonymises two display-name strings in native evidence. published refers to Roblox deployment, not GitHub distribution."
 }
