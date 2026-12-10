@@ -1,0 +1,178 @@
+{
+  "scope": "Single-avatar native Studio runs in disposable, unpublished local QA places. Input driver steers Humanoid, jumps and requests real game actions. Normal routes do not warp between jumps. Beat Foundry deliberately uses one checkpoint restart. The separate controlled finish comparison positions the character to isolate the overshoot bug, and device contacts use native body probes.",
+  "completion": {
+    "BeatFoundry": {
+      "mode": "Practice",
+      "raceSeconds": 80.047,
+      "checks": 96,
+      "stageOrder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "resets": 1,
+      "dashes": 0,
+      "doubleJumps": 1,
+      "zipline": false,
+      "finishCount": 1,
+      "serverAudit": {
+        "hasBest": false,
+        "xp": 0,
+        "coins": 0,
+        "ghostInstalled": true,
+        "gate": 8,
+        "mastery": 0,
+        "mode": "Practice",
+        "weekly": 0,
+        "rankCount": 0,
+        "packedGhostLength": 0
+      },
+      "fixtureSourceBaseline": "fbd9efc823783ff01ae4644ba4018a8489b7b99ccf054e657f6b28da7e983de9"
+    },
+    "CrystalRun": {
+      "mode": "Race",
+      "raceSeconds": 81.496,
+      "checks": 115,
+      "stageOrder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "resets": 0,
+      "dashes": 1,
+      "doubleJumps": 0,
+      "zipline": false,
+      "finishCount": 1,
+      "serverAudit": {
+        "hasBest": true,
+        "xp": 350,
+        "coins": 44,
+        "ghostInstalled": true,
+        "gate": 8,
+        "mastery": 1,
+        "mode": "Race",
+        "weekly": 150,
+        "rankCount": 1,
+        "packedGhostLength": 3060
+      },
+      "fixtureSourceBaseline": "fbd9efc823783ff01ae4644ba4018a8489b7b99ccf054e657f6b28da7e983de9"
+    },
+    "Spillway": {
+      "mode": "Race",
+      "raceSeconds": 70.414,
+      "checks": 94,
+      "stageOrder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "resets": 0,
+      "dashes": 0,
+      "doubleJumps": 0,
+      "zipline": true,
+      "finishCount": 1,
+      "serverAudit": {
+        "hasBest": true,
+        "xp": 350,
+        "coins": 62,
+        "ghostInstalled": true,
+        "gate": 8,
+        "mastery": 1,
+        "mode": "Race",
+        "weekly": 150,
+        "rankCount": 1,
+        "packedGhostLength": 2650
+      },
+      "fixtureSourceBaseline": "fbd9efc823783ff01ae4644ba4018a8489b7b99ccf054e657f6b28da7e983de9"
+    }
+  },
+  "finishRegression": {
+    "case": "Miss contact with the final checkpoint in an airborne side lane, then rapidly cross the physical finish deck. Ranked Race awards once, Practice awards no ranked placement.",
+    "before": [
+      {
+        "gates": 4,
+        "awards": 0,
+        "mode": "Practice",
+        "finished": false,
+        "total": 5
+      },
+      {
+        "gates": 4,
+        "awards": 0,
+        "mode": "Race",
+        "finished": false,
+        "total": 5
+      }
+    ],
+    "after": [
+      {
+        "gates": 8,
+        "awards": 0,
+        "mode": "Practice",
+        "finished": true,
+        "total": 8
+      },
+      {
+        "gates": 8,
+        "awards": 1,
+        "mode": "Race",
+        "finished": true,
+        "total": 8
+      }
+    ]
+  },
+  "devices": {
+    "scope": "Server contact handler on native Studio parts; simulated physics block, scripted true support; standard and real VectorForce low-gravity",
+    "standard": {
+      "Belt": {
+        "velocity": -12,
+        "forward": 8.00048828125
+      },
+      "Spring": {
+        "distance": 0.7152813076972961,
+        "peakRise": 24.690288543701172,
+        "activated": true,
+        "onReceiver": true
+      },
+      "Portal": {
+        "distance": 0.010647224262356758,
+        "peakRise": 1.177459716796875,
+        "activated": true,
+        "onReceiver": true
+      }
+    },
+    "lowGravity": {
+      "Belt": {
+        "velocity": -12,
+        "forward": 7.80047607421875
+      },
+      "Spring": {
+        "distance": 0.587105929851532,
+        "peakRise": 16.32497787475586,
+        "activated": true,
+        "onReceiver": true
+      },
+      "Portal": {
+        "distance": 0.010735618881881237,
+        "peakRise": 1.155609130859375,
+        "activated": true,
+        "onReceiver": true
+      }
+    }
+  }
+}

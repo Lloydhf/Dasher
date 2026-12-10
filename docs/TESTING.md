@@ -1,4 +1,24 @@
-# Rush 0.11.4 verification
+# DASHER · Verification by build
+
+## Circuit 0.13 · local Studio build, 10 December 2026
+
+All three courses completed with a single Studio avatar driven by test input. The times below are individual recorded runs.
+
+| Course | Mode | Run | Detail |
+| --- | --- | ---: | --- |
+| Crystal Run | Race | 81.496 s | Eight sectors, one Dash, zero resets and one ranked finish. |
+| Spillway | Race | 70.414 s | Eight sectors, a zipline ride and zero primary skill activations. |
+| Beat Foundry | Practice | 80.047 s | Eight sectors and one intentional restart to check the practice checkpoint. |
+
+The earlier Beat Foundry failure was reproduced in Relay 0.12. On Circuit, the same airborne line at the last gate completed once in Race and completed in Practice without a ranked reward. Independent checks covered the spring pad, conveyor and portal. [Course results](circuit-0.13/courses.json)
+
+The final local package passed 549 geometry checks and 213 package checks. All 30 runtime scripts compiled. The package opened in a normal Studio Play session with a visible loadout selector, an avatar and eight gates for each official course. [Final Studio startup and package fingerprint](circuit-0.13/release-smoke.json)
+
+Additional Studio tests covered matching and mismatched ghost loadouts, a winning workshop course entering map voting, its eight-sector traversal, and weekly rewards under a simulated date change. Ten entrants were simulated for round scheduling. Real ten-player races, physical phone/controller input, live cross-server saves and reserved-server transfers still need field testing. Frame-rate and retention improvements have not been established.
+
+## Rush 0.11.4 · downloadable package
+
+The files and hashes below describe the [Rush 0.11.4 package snapshot](https://github.com/Lloydhf/Dasher/blob/4061e802cdfb7cdb64732a7cf3c8993295d0d422). The root manifests are the file lists shipped with that snapshot.
 
 ## Offline publication checks — 10 December 2026
 

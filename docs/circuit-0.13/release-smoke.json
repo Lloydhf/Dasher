@@ -1,0 +1,24 @@
+{
+  "scope": "Final unopened release copied byte for byte to a disposable local Studio place. Normal Play bootstrap, no injected scripts or mock services. Single native client and server.",
+  "client": {
+    "version": "0.13.0-circuit",
+    "avatar": true,
+    "animationConstraints": 15,
+    "primary": true,
+    "loadoutVisible": true,
+    "context": true
+  },
+  "server": {
+    "eventRemote": true,
+    "courses": {
+      "Spillway": 8,
+      "BeatFoundry": 8,
+      "CrystalRun": 8
+    },
+    "activeCourse": true,
+    "racers": 10,
+    "lobbyPond": "Ice"
+  },
+  "studioOutput": "No messages returned from Studio Output at the end of the bootstrap check.",
+  "sha256": "89d36bcc7f5fe38fef2cecdd299e4c9e8c24fb4fe84320d5869494d376e91e62"
+}
